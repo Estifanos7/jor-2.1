@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#060b14">
+<meta name="theme-color" content="#0e0e10">
 <title>8 Journals — Pro Trading Journal</title>
 <!--
 =====================================================================
@@ -28,7 +28,7 @@ create policy "own accounts" on accounts      for all using (auth.uid() = user_i
 <script>try{var m=localStorage.getItem('8j_mode');if(m==='light'||m==='dark')document.documentElement.dataset.mode=m}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Syne:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
@@ -36,12 +36,13 @@ create policy "own accounts" on accounts      for all using (auth.uid() = user_i
 /* =====================================================================
    DESIGN TOKENS
    ===================================================================== */
+/* charcoal dark */
 :root{
- --bg:#060b14;--s1:#0d1526;--s2:#121d30;--bd:#1e2d45;--bd2:#2c4166;--tx:#cbd5e1;--mt:#64748b;--hd:#f1f5f9;--ac:#3b82f6;
+ --bg:#0e0e10;--s1:#161619;--s2:#1e1e22;--bd:#2a2a30;--bd2:#3b3b44;--tx:#cbcbd1;--mt:#83838e;--hd:#f2f2f5;--ac:#3b82f6;
  --win:#26d96a;--loss:#ff4757;--be:#ffc107;--cy:#00c8ff;--pu:#a855f7;
  --win-t:#26d96a;--loss-t:#ff4757;--be-t:#ffc107;
- --glass:rgba(13,21,38,.72);--card:linear-gradient(180deg,rgba(21,34,57,.78),rgba(13,21,38,.72));
- --inp:#0a1220;--ov:rgba(2,6,14,.72);--hover:rgba(59,130,246,.09);--dots:rgba(148,163,184,.08);
+ --glass:rgba(22,22,25,.74);--card:linear-gradient(180deg,rgba(30,30,34,.82),rgba(22,22,25,.74));
+ --inp:#131316;--ov:rgba(8,8,9,.72);--hover:rgba(59,130,246,.1);--dots:rgba(255,255,255,.045);
  --hl:inset 0 1px 0 rgba(255,255,255,.05);
  --sh1:0 1px 2px rgba(0,0,0,.4),0 12px 32px -14px rgba(0,0,0,.6);
  --sh2:0 2px 6px rgba(0,0,0,.4),0 30px 70px -18px rgba(0,0,0,.75);
@@ -67,15 +68,15 @@ html[data-mode=light]{color-scheme:light}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.55 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;min-height:100vh;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
- background:radial-gradient(900px 520px at 10% -8%,rgba(59,130,246,.16),transparent 60%),radial-gradient(700px 520px at 96% 104%,rgba(0,200,255,.09),transparent 60%),radial-gradient(500px 400px at 85% 0%,rgba(168,85,247,.06),transparent 60%)}
+ background:radial-gradient(900px 520px at 10% -8%,rgba(59,130,246,.11),transparent 60%),radial-gradient(700px 520px at 96% 104%,rgba(0,200,255,.05),transparent 60%),radial-gradient(500px 400px at 85% 0%,rgba(168,85,247,.04),transparent 60%)}
 html[data-mode=light] body::before{background:radial-gradient(900px 520px at 10% -8%,rgba(59,130,246,.1),transparent 60%),radial-gradient(700px 520px at 96% 104%,rgba(0,200,255,.07),transparent 60%)}
 body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(var(--dots) 1px,transparent 1px);background-size:26px 26px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 75%);mask-image:linear-gradient(180deg,#000,transparent 75%)}
 ::selection{background:rgba(0,200,255,.3)}
 *{scrollbar-width:thin;scrollbar-color:var(--bd2) transparent}
 ::-webkit-scrollbar{width:10px;height:10px}
 ::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:10px;border:2px solid transparent;background-clip:content-box}
-h1,h2,h3,h4,button,.syne{font-family:Syne,Inter,sans-serif}
-h1,h2,h3,h4{color:var(--hd);margin:0;font-weight:700;letter-spacing:-.015em}
+h1,h2,h3,h4,button,.syne{font-family:Inter,system-ui,sans-serif}
+h1,h2,h3,h4{color:var(--hd);margin:0;font-weight:600;letter-spacing:-.022em}
 input,select,textarea{font-family:Inter,sans-serif;font-size:14px;color:var(--tx)}
 button{cursor:pointer;color:inherit;background:none;border:0;font-size:14px}
 a{color:var(--ac);text-decoration:none}
@@ -159,7 +160,7 @@ svg.lucide{width:18px;height:18px;flex:none}
 /* =====================================================================
    BUTTONS / INPUTS
    ===================================================================== */
-.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 18px;border-radius:7px;font-family:Syne;font-weight:600;font-size:13.5px;letter-spacing:.01em;border:1px solid var(--bd);background:linear-gradient(180deg,var(--s2),var(--s1));color:var(--hd);box-shadow:var(--hl),0 1px 2px rgba(0,0,0,.18);transition:transform .25s var(--ease),border-color .2s,box-shadow .25s,filter .2s;white-space:nowrap}
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 18px;border-radius:7px;font-weight:600;font-size:13.5px;letter-spacing:-.01em;border:1px solid var(--bd);background:linear-gradient(180deg,var(--s2),var(--s1));color:var(--hd);box-shadow:var(--hl),0 1px 2px rgba(0,0,0,.18);transition:transform .25s var(--ease),border-color .2s,box-shadow .25s,filter .2s;white-space:nowrap}
 .btn:hover{border-color:var(--bd2);transform:translateY(-1px);box-shadow:var(--hl),0 10px 22px -12px rgba(0,0,0,.55)}
 .btn:active{transform:translateY(0) scale(.98)}
 .btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
@@ -244,7 +245,7 @@ svg.lucide{width:18px;height:18px;flex:none}
 .auth-overlay::after{content:"";position:absolute;inset:0;background:rgba(6,11,20,.22);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .auth-card.register .auth-overlay{left:0}
 .ov{position:relative;z-index:2;color:#fff;transition:opacity .45s;max-width:270px}
-.ov .mark{width:52px;height:52px;margin:0 auto 18px;border-radius:15px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;font:800 24px Syne;backdrop-filter:blur(6px)}
+.ov .mark{width:52px;height:52px;margin:0 auto 18px;border-radius:15px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;letter-spacing:-.04em;backdrop-filter:blur(6px)}
 .ov h2{color:#fff;font-size:28px;margin-bottom:8px;font-weight:800}.ov p{opacity:.85;margin:0 0 22px}
 .ov .btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.6);color:#fff;backdrop-filter:blur(6px);box-shadow:none}
 .ov .btn:hover{background:rgba(255,255,255,.26)}
@@ -270,7 +271,7 @@ svg.lucide{width:18px;height:18px;flex:none}
 .lnav{position:sticky;top:0;z-index:20;transition:background .3s,border-color .3s,box-shadow .3s;border-bottom:1px solid transparent}
 .lnav.scrolled{background:var(--glass);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-color:var(--bd);box-shadow:0 10px 30px -20px rgba(0,0,0,.5)}
 .lnav .container{display:flex;align-items:center;justify-content:space-between;height:68px}
-.logo{display:flex;align-items:center;gap:10px;font-family:Syne;font-weight:800;font-size:18px;color:var(--hd);letter-spacing:-.01em}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;color:var(--hd);letter-spacing:-.03em}
 .logo b{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--cy),var(--pu));display:inline-flex;align-items:center;justify-content:center;color:#04101f;font-size:17px;box-shadow:0 6px 18px -4px rgba(0,200,255,.55),inset 0 1px 0 rgba(255,255,255,.4);flex:none}
 .hero{position:relative;padding:92px 0 60px;text-align:center}
 .hero::before{content:"";position:absolute;left:50%;top:-80px;width:1000px;height:600px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(0,200,255,.14),transparent),radial-gradient(closest-side at 70% 40%,rgba(168,85,247,.12),transparent);pointer-events:none;z-index:-1}
@@ -337,7 +338,7 @@ svg.lucide{width:18px;height:18px;flex:none}
 .navbtn.active::before{content:"";position:absolute;left:-10px;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(var(--cy),var(--ac));box-shadow:0 0 12px var(--cy)}
 .navbtn .cnt{margin-left:auto;background:rgba(59,130,246,.2);color:var(--hd);border:1px solid rgba(59,130,246,.4);font-size:11px;border-radius:99px;padding:0 8px;min-width:22px;text-align:center;font-family:Inter;font-weight:600}
 .side .sp{flex:1}
-.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--cy),var(--pu));color:#04101f;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;font-family:Syne}
+.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--cy),var(--pu));color:#04101f;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
 .pmenu{position:fixed;left:84px;bottom:16px;width:240px;z-index:70;border-radius:12px;padding:6px;box-shadow:var(--sh2);background:var(--s1);animation:pop .22s var(--ease)}
 .pmenu .navbtn{color:var(--tx)}.pmenu .hdr{padding:10px 12px;border-bottom:1px solid var(--bd);margin-bottom:6px}
 .topbar{position:fixed;left:88px;right:12px;top:12px;height:58px;z-index:40;border-radius:14px;display:flex;align-items:center;gap:10px;padding:0 10px 0 20px}
@@ -345,13 +346,13 @@ svg.lucide{width:18px;height:18px;flex:none}
 .crumb{font-size:11.5px;color:var(--mt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .acctbtn{display:flex;align-items:center;gap:10px;height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--bd);background:var(--inp);max-width:280px;transition:border-color .2s,box-shadow .2s}
 .acctbtn:hover{border-color:var(--ac);box-shadow:0 0 0 3px rgba(59,130,246,.12)}
-.acctbtn .nm{font-weight:600;font-size:13px;color:var(--hd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:Syne}
+.acctbtn .nm{font-weight:600;font-size:13px;color:var(--hd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .acctbtn .bal{font-size:11px;color:var(--mt);display:block;line-height:1.1}
 .acctmenu{position:absolute;right:0;top:68px;width:390px;max-height:70vh;overflow:auto;border-radius:12px;padding:8px;background:var(--s1);box-shadow:var(--sh2);border:1px solid var(--bd);animation:pop .22s var(--ease)}
 .acctmenu .mh2{padding:6px 10px 8px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--mt)}
 .aitem{display:flex;gap:11px;align-items:center;padding:10px;border-radius:10px;cursor:pointer;border:1px solid transparent;transition:background .2s,border-color .2s}
 .aitem:hover{background:var(--hover)}.aitem.on{border-color:rgba(59,130,246,.55);background:rgba(59,130,246,.09)}
-.aitem .inf{flex:1;min-width:0}.aitem .t1{display:flex;gap:7px;align-items:center;font-weight:600;color:var(--hd);font-family:Syne}
+.aitem .inf{flex:1;min-width:0}.aitem .t1{display:flex;gap:7px;align-items:center;font-weight:600;color:var(--hd)}
 .aitem .t2{font-size:12px;color:var(--mt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aitem .nums{text-align:right;font-size:12px;line-height:1.4}
 main{padding:88px 16px 48px 100px}
 .page{max-width:1320px;margin:0 auto}
@@ -481,13 +482,13 @@ html[data-mode=light] .sym-b{color:hsl(var(--h) 70% 34%)}
 .toast.success{--tc:var(--win)}.toast.error{--tc:var(--loss)}
 .cfgwarn{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:300;max-width:92vw;box-shadow:var(--sh2);background:var(--s1)}
 #boot{position:fixed;inset:0;z-index:400;background:var(--bg);display:flex;align-items:center;justify-content:center}
-.boot-mark{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,var(--cy),var(--pu));display:flex;align-items:center;justify-content:center;font:800 26px Syne;color:#04101f;position:relative;box-shadow:0 16px 40px -8px rgba(0,200,255,.5)}
+.boot-mark{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,var(--cy),var(--pu));display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;letter-spacing:-.04em;color:#04101f;position:relative;box-shadow:0 16px 40px -8px rgba(0,200,255,.5)}
 .boot-mark::after{content:"";position:absolute;inset:-6px;border-radius:21px;border:2px solid var(--cy);animation:ping 1.6s ease-out infinite}
 .acard{position:relative;border:1px solid var(--bd);border-radius:12px;padding:18px;background:var(--card);box-shadow:var(--hl),var(--sh1);display:flex;flex-direction:column;gap:14px;transition:transform .4s var(--ease),border-color .3s,box-shadow .35s}
 .acard:hover{transform:translateY(-4px);border-color:var(--bd2);box-shadow:var(--hl),var(--sh2)}
 .acard .top{display:flex;gap:12px;align-items:center}
 .acard .top .nm{flex:1;min-width:0}
-.acard .top b{display:block;font-family:Syne;font-size:16px;color:var(--hd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acard .top b{display:block;font-size:16px;font-weight:600;letter-spacing:-.02em;color:var(--hd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .acard .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px dashed var(--bd);padding-top:14px}
 .acard .stats small{display:block;font-size:10.5px;color:var(--mt);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
 .acard .stats b{font-size:15px;color:var(--hd);letter-spacing:-.02em}
@@ -570,9 +571,9 @@ html[data-mode=light] .sym-b{color:hsl(var(--h) 70% 34%)}
    <div class="card reveal"><div class="chip be"><i data-lucide="shield-check"></i></div><h3>Secure</h3><p>Your data is protected by row-level security. Only you can read your journal.</p></div>
   </div>
  </div></section>
- <section class="container"><div class="cta reveal">
-  <h2>Ready to trade with a plan?</h2><p class="muted" style="margin:0 0 26px">Start journaling in under a minute.</p>
-  <button class="btn cyan" style="height:52px;padding:0 30px;font-size:15px" data-action="launch">Launch App <i data-lucide="arrow-right"></i></button>
+  <section class="container"><div class="cta reveal">
+  <h2>Ready to trade with a plan?</h2><p class="muted" style="margin:0 0 22px">Start journaling in under a minute.</p>
+  <a href="#/auth" style="font-weight:600;font-size:14.5px;color:var(--hd)">Already have an account? Sign in →</a>
  </div></section>
  <footer class="foot"><div class="container"><div class="logo" style="font-size:15px"><b style="width:26px;height:26px;font-size:14px;border-radius:8px">8</b>Journals</div><span>© <span id="yr"></span> 8 Journals. Trading involves risk. Not financial advice.</span></div></footer>
 </section>
@@ -671,7 +672,7 @@ const ROUTES={
 
 /* ====================== STATE ====================== */
 const S={user:null,profile:null,accounts:[],trades:[],sel:'all',route:'dashboard',lastRoute:null,filters:{month:'',session:'',confluence:'',setup:''},
- jf:{outcome:'',setup:'',tab:'table',view:'list'},dCal:null,jCal:null,eq:[],specs:{},rates:{},booting:null,recovery:false,initialHash:location.hash,loadError:'',landingOk:false};
+ jf:{outcome:'',setup:'',tab:'table',view:'list'},dCal:null,jCal:null,eq:[],specs:{},rates:{},booting:null,recovery:false,loadError:''};
 const C={acct:'',balance:'',risk:'1',stop:'',pair:'EURUSD',tp:'',ccy:'USD'};
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -948,12 +949,11 @@ function renderDashboard(){
   <button class="btn sm ghost" data-action="clearFilters" ${anyF?'':'disabled'}>Clear all</button></div>`;
  const banner=S.loadError?`<div class="notice error" style="justify-content:space-between"><span>Couldn't load your data: ${esc(S.loadError)}</span><button class="btn sm" data-action="retry">Retry</button></div>`:'';
  if(!all.length){
-  return banner+`<div class="card empty"><div class="ic">${icon('activity')}</div><h3>No trades yet</h3><p class="muted" style="margin:0 0 18px">${S.accounts.length?'Log your first trade to light up the dashboard.':'Create an account, then log your first trade.'}</p>
-  <button class="btn primary" data-action="${S.accounts.length?'addTrade':'addAcct'}">${icon('plus')}${S.accounts.length?'Add Trade':'Add Account'}</button></div>`;
+  return banner+`<div class="card empty"><div class="ic">${icon('activity')}</div><h3>No trades yet</h3><p class="muted" style="margin:0">${S.accounts.length?'Use Add Trade in the top bar to log your first one.':'Use Add Trade in the top bar — you will be asked to create an account first.'}</p></div>`;
  }
  const nm=(S.profile?.display_name||'Trader').split(' ')[0];
  const scopeName=S.sel==='all'?'all accounts':(acctById(S.sel)?.name||'your account');
- const head=`<div class="ph"><div><div class="eyebrow">${esc(new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}))}</div><h2>${greet()}, ${esc(nm)}</h2><p>Here's how <b>${esc(scopeName)}</b> is performing${anyF?' with your filters applied':''}.</p></div><button class="btn primary" data-action="addTrade">${icon('plus')}Add Trade</button></div>`;
+ const head=`<div class="ph"><div><div class="eyebrow">${esc(new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}))}</div><h2>${greet()}, ${esc(nm)}</h2><p>Here's how <b>${esc(scopeName)}</b> is performing${anyF?' with your filters applied':''}.</p></div></div>`;
  const tr=filteredTrades(),start=scopeStart(),st=computeStats(tr,start);
  S.eq=[{v:start,t:null},...st.curve.map(c=>({v:start+c.cum,t:c.t}))];
  if(!tr.length)return banner+head+bar+`<div class="card empty"><div class="ic">${icon('search-x')}</div><h3>No trades match these filters</h3><button class="btn" data-action="clearFilters">Clear all filters</button></div>`;
@@ -1023,8 +1023,8 @@ function renderJournal(){
    ${j.tab==='table'?`<div class="tabs" data-tabs="jview"><i class="ind"></i><button class="${j.view==='list'?'on':''}" data-action="jview" data-v="list" aria-label="List view">${icon('list')}</button><button class="${j.view==='grid'?'on':''}" data-action="jview" data-v="grid" aria-label="Grid view">${icon('layout-grid')}</button></div>`:''}
    <select class="select ${j.outcome?'active':''}" data-bind="jfilter" data-key="outcome" aria-label="Outcome"><option value="">All outcomes</option><option value="win" ${j.outcome==='win'?'selected':''}>Win</option><option value="loss" ${j.outcome==='loss'?'selected':''}>Loss</option><option value="be" ${j.outcome==='be'?'selected':''}>Break even</option></select>
    <select class="select ${j.setup?'active':''}" data-bind="jfilter" data-key="setup" aria-label="Setup"><option value="">All setups</option>${SETUPS.map(s=>`<option value="${s}" ${j.setup===s?'selected':''}>Setup ${s}</option>`).join('')}</select>
-  </div><button class="btn primary" data-action="addTrade">${icon('plus')}Add Trade</button></div>`;
- if(!all.length)return banner+head+`<div class="card empty"><div class="ic">${icon('book-open')}</div><h3>Your journal is empty</h3><p class="muted" style="margin:0 0 18px">Log trades to build your edge.</p><button class="btn primary" data-action="addTrade">${icon('plus')}Add Trade</button></div>`;
+  </div></div>`;
+ if(!all.length)return banner+head+`<div class="card empty"><div class="ic">${icon('book-open')}</div><h3>Your journal is empty</h3><p class="muted" style="margin:0">Use Add Trade in the top bar to log your first one.</p></div>`;
  if(j.tab==='calendar'){const cm=calMonth('jCal');return banner+head+`<div class="card">${calendarHtml('journal',cm.y,cm.m,tr)}</div>`}
  if(!tr.length)return banner+head+`<div class="card empty"><div class="ic">${icon('search-x')}</div><h3>No trades match these filters</h3></div>`;
  const js=computeStats(tr,0);
@@ -1218,12 +1218,12 @@ function renderAcctMenu(){
  const s=allSummary();
  $('#acctMenu').innerHTML=`<div class="mh2">Scope</div><div class="aitem ${S.sel==='all'?'on':''}" tabindex="0" role="button" data-action="selAcct" data-id="all"><span class="dot"></span><div class="inf"><div class="t1">All accounts</div><div class="t2">${S.accounts.length} account${S.accounts.length===1?'':'s'} · ${s.n} trades</div></div><div class="nums"><b style="color:var(--hd)">${money(s.balance)}</b><br><span class="t-${cls(s.pnl)}">${pnlTxt(s.pnl)}</span></div></div>
  ${S.accounts.map(a=>{const m=acctSummary(a);return `<div class="aitem ${String(S.sel)===String(a.id)?'on':''}" tabindex="0" role="button" data-action="selAcct" data-id="${esc(a.id)}"><span class="dot ${a.type}"></span><div class="inf"><div class="t1">${esc(a.name)} <span class="pill ${a.type}">${a.type}</span></div><div class="t2">${esc(a.broker||'No broker')} · ${m.n} trades</div></div><div class="nums"><b style="color:var(--hd)">${money(m.balance)}</b><br><span class="t-${cls(m.pnl)}">${pnlTxt(m.pnl)}</span></div><button class="ib" data-action="editAcct" data-rid="${esc(a.rid)}" aria-label="Edit account">${icon('pencil')}</button></div>`}).join('')}
- <div style="padding:8px 4px 2px"><button class="btn sm block" data-action="addAcct">${icon('plus')}Add account</button></div>`;
+ `;
  icons();
 }
 function renderSettings(){
  const s=allSummary();
- return `<div class="ph"><div><div class="eyebrow">Settings</div><h2>Accounts</h2><p>Manage the accounts you trade. Deleting an account keeps its trades but unassigns them.</p></div><button class="btn primary" data-action="addAcct">${icon('plus')}Add account</button></div>
+ return `<div class="ph"><div><div class="eyebrow">Settings</div><h2>Accounts</h2><p>Manage the accounts you trade. Deleting an account keeps its trades but unassigns them.</p></div>${S.accounts.length?`<button class="btn primary" data-action="addAcct">${icon('plus')}Add account</button>`:''}</div>
  ${S.accounts.length?`<div class="g g3"><div class="card"><div class="kpi-h"><span class="kpi-l">Accounts</span><span class="chip ac">${icon('wallet')}</span></div><div class="big cu">${S.accounts.length}</div></div>
   <div class="card"><div class="kpi-h"><span class="kpi-l">Combined balance</span><span class="chip">${icon('wallet')}</span></div><div class="big cu">${money(s.balance)}</div></div>
   <div class="card"><div class="kpi-h"><span class="kpi-l">Combined P&amp;L</span><span class="chip ${cls(s.pnl)}">${icon('trending-up')}</span></div><div class="big cu t-${cls(s.pnl)}">${pnlTxt(s.pnl)}</div></div></div>
@@ -1393,16 +1393,16 @@ function route(){
  if(isAuthHash(location.hash))return;
  const name=routeName();let v;
  if(S.user){
-  if(ROUTES[name]){S.route=name;v='app'}
-  else if(name===''||name==='auth'||name==='register'){if(name===''&&!location.hash.startsWith('#/auth')&&curView!=='app'&&S.landingOk){v='landing'}else{history.replaceState(null,'','#/dashboard');S.route='dashboard';v='app'}}
-  else{history.replaceState(null,'','#/dashboard');S.route='dashboard';v='app'}
+  // signed in: always the app — the landing page is for signed-out visitors
+  if(!ROUTES[name])history.replaceState(null,'','#/dashboard');
+  S.route=ROUTES[name]?name:'dashboard';v='app';
  }else{
   if(name==='auth'||name==='register'){v='auth';setAuthMode(name==='register'?'register':'signin')}
   else if(ROUTES[name]){history.replaceState(null,'','#/auth');v='auth';setAuthMode('signin')}
   else v='landing';
  }
  if(v!==curView){curView=v;showView(v);window.scrollTo(0,0)}
- if(v==='landing'){$('#navSign').textContent=S.user?'Open App':'Sign In';revealSweep()}
+ if(v==='landing'){$('#navSign').textContent='Sign In';revealSweep()}
  if(v==='app'){closeSide();$('#acctMenu').hidden=true;hideProfileMenu();renderAll()}
  document.title=v==='app'?`${ROUTES[S.route].title} · 8 Journals`:'8 Journals — Pro Trading Journal';
 }
@@ -1416,7 +1416,7 @@ function showProfileMenu(){
  m.hidden=false;$('#side').classList.add('pinned');icons();
 }
 function setTheme(mode){document.documentElement.dataset.mode=mode;lsSet('8j_mode',mode);
- const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.content=mode==='light'?'#f9fafb':'#060b14';
+ const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.content=mode==='light'?'#f9fafb':'#0e0e10';
  if(curView==='app')renderShell();
  if(S.route==='dashboard'&&curView==='app')$$('[data-chart="equity"]').forEach(drawEquity)}
 function toggleTheme(){setTheme(document.documentElement.dataset.mode==='light'?'dark':'light');
@@ -1518,7 +1518,7 @@ async function doRecovery(form){
 
 /* ====================== SESSION ====================== */
 async function bootstrap(user){
- S.user=user;S.landingOk=false;S.lastRoute=null;
+ S.user=user;S.lastRoute=null;
  await loadProfile();await loadData();
  S.sel=lsGet(K('8j_sel'),'all');if(S.sel!=='all'&&!acctById(S.sel))S.sel='all';
  S.dCal=null;S.jCal=null;S.filters={month:'',session:'',confluence:'',setup:''};
@@ -1533,9 +1533,7 @@ async function onSession(ev,session){
   if(!S.user||S.user.id!==u.id){
    S.booting=bootstrap(u);try{await S.booting}finally{S.booting=null}
    $('#boot').hidden=true;
-   const fromAuth=isAuthHash(S.initialHash)||['auth','register'].includes(routeName());S.initialHash='';
-   if(fromAuth){history.replaceState(null,'','#/dashboard');}
-   if(fromAuth||ROUTES[routeName()])S.landingOk=false;else S.landingOk=true;
+   if(isAuthHash(location.hash)||!ROUTES[routeName()])history.replaceState(null,'','#/dashboard'); // drop the OAuth/recovery hash
    route();
   }else S.user=u;
   if(S.recovery){S.recovery=false;openRecovery()}
@@ -1668,6 +1666,15 @@ function init(){
  setTimeout(()=>{$('#boot').hidden=true},6000); // failsafe
 }
 init();
+</script>
+<script>
+/* failsafe: if the main script fails to parse, still show something */
+setTimeout(function(){
+ var b=document.getElementById('boot');if(b)b.hidden=true;
+ var ids=['landing','auth','app'],any=false;
+ for(var i=0;i<ids.length;i++){var e=document.getElementById(ids[i]);if(e&&!e.hidden)any=true}
+ if(!any)document.getElementById('landing').hidden=false;
+},7000);
 </script>
 </body>
 </html>
