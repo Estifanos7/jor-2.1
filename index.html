@@ -122,6 +122,16 @@ svg.lucide{width:18px;height:18px;flex:none}
 .kpi-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
 .kpi-l{font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--mt)}
 .big{font-family:Inter;font-size:clamp(25px,2.6vw,34px);font-weight:700;letter-spacing:-.035em;color:var(--hd);line-height:1.05;max-width:100%}
+/* compact top KPI row — same components, tighter rhythm */
+.g3>.card{padding:16px 18px}
+.g3 .kpi-h{margin-bottom:8px}
+.g3 .big{font-size:clamp(24px,2vw,30px)}
+.g3 .spark{height:32px;margin:6px 0 0}
+.g3 .kv{padding:3px 0;font-size:12.5px}
+.g3 .stack{margin:10px 0 8px}
+.g3 .legend{font-size:11.5px}
+.g3 .gauge{max-width:150px}
+.g3 .gauge .gv .big{font-size:24px}
 .delta{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:99px}
 .delta.win{color:var(--win-t);background:rgba(38,217,106,.12)}.delta.loss{color:var(--loss-t);background:rgba(255,71,87,.12)}.delta.be{color:var(--be-t);background:rgba(255,193,7,.12)}
 .kv{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;padding:6px 0}
@@ -357,7 +367,7 @@ svg.lucide{width:18px;height:18px;flex:none}
 .fgrid{display:grid;gap:10px}
 .geq{display:grid;gap:16px;margin-bottom:16px;grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
 .stackcol{display:flex;flex-direction:column;gap:16px;min-width:0}
-.stackcol>.card{flex:1 1 0}
+.stackcol>.card{flex:1 1 0;min-height:max-content}
 @media(max-width:1100px){.geq{grid-template-columns:minmax(0,1fr)}.stackcol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.stackcol{display:flex;flex-direction:column}}
 .acctmenu .mh2{padding:6px 10px 8px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--mt)}
@@ -395,7 +405,9 @@ main{padding:88px 16px 48px 100px}
 .mini{display:flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--bd);border-radius:10px;background:var(--card);font-size:12.5px;color:var(--mt);max-width:100%;min-width:0}
 .mini b{white-space:nowrap}
 .mini b{color:var(--hd);font-size:15px;font-weight:700;letter-spacing:-.02em}
-.chart{position:relative;width:100%;height:300px}
+.chart{position:relative;width:100%;height:340px}
+.geq>.card{display:flex;flex-direction:column}
+.geq .chart{flex:1 1 340px}
 .chart .tip{position:absolute;pointer-events:none;background:var(--s1);border:1px solid var(--bd2);border-radius:10px;padding:9px 12px;font-size:12px;box-shadow:var(--sh2);z-index:5;white-space:nowrap;display:none;line-height:1.5}
 .page.enter .chart svg{animation:wipe 1.3s var(--ease) .2s backwards}
 .endring{transform-box:fill-box;transform-origin:center;animation:ping 2s ease-out infinite}
