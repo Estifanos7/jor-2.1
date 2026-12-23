@@ -181,7 +181,8 @@ svg.lucide{width:18px;height:18px;flex:none}
 .btn.block{width:100%}
 .btn.loading{pointer-events:none}
 .btn.loading::before{content:"";width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
-.ib{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border-radius:9px;color:var(--mt);transition:background .2s,color .2s,transform .2s;flex:none}
+.ib{position:relative;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border-radius:9px;color:var(--mt);transition:background .2s,color .2s,transform .2s;flex:none}
+.fcount{position:absolute;top:1px;right:1px;min-width:15px;height:15px;padding:0 4px;border-radius:99px;background:var(--ac);color:#fff;font-size:9.5px;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:Inter;box-shadow:0 0 0 2px var(--s1)}
 .ib:hover{background:var(--hover);color:var(--hd)}
 .ib:active{transform:scale(.92)}
 .input,.select,.textarea{width:100%;min-width:0;max-width:100%;background:var(--inp);border:1px solid var(--bd);border-radius:7px;height:40px;padding:0 12px;outline:none;transition:border-color .2s,box-shadow .2s,background .2s}
@@ -351,6 +352,13 @@ svg.lucide{width:18px;height:18px;flex:none}
 .acctbtn .nm{font-weight:600;font-size:13px;color:var(--hd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .acctbtn .bal{font-size:11px;color:var(--mt);display:block;line-height:1.1}
 .acctmenu{position:absolute;right:0;top:68px;width:390px;max-height:70vh;overflow:auto;border-radius:12px;padding:8px;background:var(--s1);box-shadow:var(--sh2);border:1px solid var(--bd);animation:pop .22s var(--ease)}
+.filtermenu{position:absolute;right:0;top:68px;width:320px;max-height:74vh;overflow:auto;border-radius:12px;padding:12px;background:var(--s1);box-shadow:var(--sh2);border:1px solid var(--bd);animation:pop .22s var(--ease)}
+.filtermenu .mh2{padding:2px 2px 10px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--mt)}
+.fgrid{display:grid;gap:10px}
+.geq{display:grid;gap:16px;margin-bottom:16px;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:1100px){.geq{grid-template-columns:repeat(2,minmax(0,1fr))}.geq>:first-child{grid-column:1/-1}}
+@media(max-width:700px){.geq{grid-template-columns:minmax(0,1fr)}}
+.stackcol{display:flex;flex-direction:column;gap:16px;min-width:0}
 .acctmenu .mh2{padding:6px 10px 8px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--mt)}
 .aitem{display:flex;gap:11px;align-items:center;padding:10px;border-radius:10px;cursor:pointer;border:1px solid transparent;transition:background .2s,border-color .2s}
 .aitem:hover{background:var(--hover)}.aitem.on{border-color:rgba(59,130,246,.55);background:rgba(59,130,246,.09)}
@@ -363,7 +371,7 @@ main{padding:88px 16px 48px 100px}
 .page.enter .card,.page.enter .tcard,.page.enter .acard{animation:rise .75s var(--ease) backwards;animation-delay:calc(110ms + var(--d,0)*55ms)}
 @media(max-width:767px){
  .side{transform:translateX(-125%);width:230px}.side.open{transform:none}.side .lbl{opacity:1}
- .topbar{left:8px;right:8px;top:8px;padding-left:6px;height:54px}.acctmenu{left:0;right:0;width:auto}
+ .topbar{left:8px;right:8px;top:8px;padding-left:6px;height:54px}.acctmenu,.filtermenu{left:0;right:0;width:auto}
  main{padding:78px 10px 32px}.pmenu{left:12px;bottom:84px}
  .acctbtn{max-width:150px}.acctbtn .bal{display:none}.crumb{display:none}
  .hide-m{display:none}.topbar .btn{padding:0 11px}
@@ -642,9 +650,11 @@ html[data-mode=light] .sym-b{color:hsl(var(--h) 70% 34%)}
  <header class="topbar glass">
   <button class="ib hamb" data-action="openSide" aria-label="Menu"><i data-lucide="menu"></i></button>
   <div class="ttl"><h1 id="pageTitle">Dashboard</h1><div class="crumb" id="crumb"></div></div>
+  <button class="ib" data-action="filters" id="filtBtn" aria-label="Dashboard filters" title="Filters"><i data-lucide="sliders-horizontal"></i><span class="fcount" id="filtCount" hidden>0</span></button>
   <button class="btn primary sm" data-action="addTrade" id="tbAdd" style="height:38px"><i data-lucide="plus"></i><span class="hide-m">Add Trade</span></button>
   <button class="acctbtn" data-action="acctMenu" id="acctBtn"></button>
   <div class="acctmenu" id="acctMenu" hidden></div>
+  <div class="filtermenu" id="filterMenu" hidden></div>
  </header>
  <main><div class="page" id="page"></div></main>
 </div>
@@ -944,17 +954,23 @@ function calendarHtml(ctx,y,m,trades,{lock=false}={}){
 }
 
 /* ====================== DASHBOARD ====================== */
-function renderDashboard(){
- const all=scopedTrades(),f=S.filters;
+function filterMenuHtml(){
+ const f=S.filters,all=scopedTrades();
  const months=[...new Set(all.map(t=>t.date.slice(0,7)))].sort().reverse();
  const anyF=Object.values(f).some(Boolean);
  const sel=(k,opts,label)=>`<select class="select ${f[k]?'active':''}" data-bind="dfilter" data-key="${k}" aria-label="${label}"><option value="">${label}</option>${opts.map(o=>`<option value="${esc(o.v)}" ${f[k]===o.v?'selected':''}>${esc(o.l)}</option>`).join('')}</select>`;
- const bar=`<div class="filters glass"><span class="fi">${icon('filter')}</span>
+ return `<div class="mh2">Dashboard filters</div><div class="fgrid">
   ${sel('month',months.map(m=>({v:m,l:`${MONL[+m.slice(5)-1]} ${m.slice(0,4)}`})),'All months')}
   ${sel('session',SESSIONS.map(s=>({v:s,l:s})),'All sessions')}
   ${sel('confluence',CONFL.map(s=>({v:s,l:s})),'All confluence')}
-  ${sel('setup',SETUPS.map(s=>({v:s,l:'Setup '+s})),'All setups')}
-  <button class="btn sm ghost" data-action="clearFilters" ${anyF?'':'disabled'}>Clear all</button></div>`;
+  ${sel('setup',SETUPS.map(s=>({v:s,l:'Setup '+s})),'All setups')}</div>
+  <button class="btn sm ghost block" data-action="clearFilters" ${anyF?'':'disabled'} style="margin-top:12px">Clear all</button>`;
+}
+function syncFilterBtn(){const n=Object.values(S.filters).filter(Boolean).length,c=$('#filtCount');if(c){c.hidden=!n;c.textContent=n}}
+function refreshFilterMenu(){const m=$('#filterMenu');if(m&&!m.hidden){m.innerHTML=filterMenuHtml();icons()}}
+function renderDashboard(){
+ const all=scopedTrades(),f=S.filters;
+ const anyF=Object.values(f).some(Boolean);
  const banner=S.loadError?`<div class="notice error" style="justify-content:space-between"><span>Couldn't load your data: ${esc(S.loadError)}</span><button class="btn sm" data-action="retry">Retry</button></div>`:'';
  if(!all.length){
   return banner+`<div class="card empty"><div class="ic">${icon('activity')}</div><h3>No trades yet</h3><p class="muted" style="margin:0">${S.accounts.length?'Use Add Trade in the top bar to log your first one.':'Use Add Trade in the top bar — you will be asked to create an account first.'}</p></div>`;
@@ -964,13 +980,13 @@ function renderDashboard(){
  const head=`<div class="ph"><div><div class="eyebrow">${esc(new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}))}</div><h2>${greet()}, ${esc(nm)}</h2><p>Here's how <b>${esc(scopeName)}</b> is performing${anyF?' with your filters applied':''}.</p></div></div>`;
  const tr=filteredTrades(),start=scopeStart(),st=computeStats(tr,start);
  S.eq=[{v:start,t:null},...st.curve.map(c=>({v:start+c.cum,t:c.t}))];
- if(!tr.length)return banner+head+bar+`<div class="card empty"><div class="ic">${icon('search-x')}</div><h3>No trades match these filters</h3><button class="btn" data-action="clearFilters">Clear all filters</button></div>`;
+ if(!tr.length)return banner+head+`<div class="card empty"><div class="ic">${icon('search-x')}</div><h3>No trades match these filters</h3><button class="btn" data-action="clearFilters">Clear all filters</button></div>`;
  const ret=start>0?st.pnl/start*100:null;
  const cm=f.month?{y:+f.month.slice(0,4),m:+f.month.slice(5)-1}:calMonth('dCal');
  const days=[0,1,2,3,4,5,6].map(i=>{const g=tr.filter(t=>(parseD(t.date).getDay()+6)%7===i);return{label:DOW[i],pnl:sum(g,t=>t.pnl),n:g.length,w:g.filter(t=>t.pnl>0).length}}).filter((d,i)=>i<5||d.n);
  const mxAvg=Math.max(st.avgWin,st.avgLoss)||1;
  const curTxt=st.cur.type==='none'?'—':`${st.cur.n} ${st.cur.type==='win'?'win':'loss'}${st.cur.n>1?'s':''}`;
- return banner+head+bar+`
+ return banner+head+`
  <div class="g g3">
   <div class="card lift"><div class="kpi-h"><span class="kpi-l">Total P&amp;L</span><span class="chip">${icon('wallet')}</span></div>
    <div class="big cu t-${cls(st.pnl)}">${pnlTxt(st.pnl)}</div>
@@ -985,10 +1001,9 @@ function renderDashboard(){
   <div class="card lift"><div class="kpi-h"><span class="kpi-l">Profit Factor <span style="text-transform:none;letter-spacing:0;font-weight:500">· max 5</span></span><span class="chip pu">${icon('gauge')}</span></div>${gauge(st.pf)}
    <div class="muted small" style="text-align:center;margin-top:10px">Gross win <b class="t-win">${money(st.gw)}</b> ÷ gross loss <b class="t-loss">${money(st.gl)}</b></div></div>
  </div>
- <div class="card" style="margin-bottom:16px"><div class="card-h"><h3>${icon('trending-up','style="color:var(--cy)"')}Equity Curve</h3>
+ <div class="geq">
+  <div class="card"><div class="card-h"><h3>${icon('trending-up','style="color:var(--cy)"')}Equity Curve</h3>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="pill">Start ${money(start)}</span><span class="pill ${cls(st.pnl)} dot">End ${money(start+st.pnl)}</span></div></div><div class="chart" data-chart="equity"></div></div>
- <div class="g g3">
-  <div class="card"><h3>Performance by Day</h3>${barsHtml(days.map(d=>({...d})),'No data')}</div>
   <div class="card"><h3>Average Win / Loss</h3>
    <div class="kv" style="border:0"><span class="muted">Avg win</span><b class="t-win">${money(st.avgWin)}</b></div><div class="hbar" style="background:linear-gradient(90deg,rgba(38,217,106,.4),var(--win));width:${st.avgWin/mxAvg*100}%;min-width:4px"></div>
    <div class="kv" style="border:0"><span class="muted">Avg loss</span><b class="t-loss">-${money(st.avgLoss)}</b></div><div class="hbar" style="background:linear-gradient(90deg,rgba(255,71,87,.4),var(--loss));width:${st.avgLoss/mxAvg*100}%;min-width:4px"></div>
@@ -1002,9 +1017,12 @@ function renderDashboard(){
  </div>
  <div class="g g21">
   <div class="card">${calendarHtml('dash',cm.y,cm.m,tr,{lock:!!f.month})}</div>
-  <div class="card"><div class="kpi-h"><span class="kpi-l">Max Drawdown</span><span class="chip loss">${icon('trending-down')}</span></div><div class="big cu t-loss">${st.maxDD?'-':''}${money(st.maxDD)}</div>
-   <div style="margin-top:8px"><span class="delta ${st.maxDD?'loss':'be'}">${nf(st.maxDDPct)}% of peak equity</span></div>
-   ${spark([0,...st.dd],'var(--loss)')}<div class="muted tiny">Measured from the peak of cumulative P&amp;L.</div></div>
+  <div class="stackcol">
+   <div class="card"><div class="kpi-h"><span class="kpi-l">Max Drawdown</span><span class="chip loss">${icon('trending-down')}</span></div><div class="big cu t-loss">${st.maxDD?'-':''}${money(st.maxDD)}</div>
+    <div style="margin-top:8px"><span class="delta ${st.maxDD?'loss':'be'}">${nf(st.maxDDPct)}% of peak equity</span></div>
+    ${spark([0,...st.dd],'var(--loss)')}<div class="muted tiny">Measured from the peak of cumulative P&amp;L.</div></div>
+   <div class="card"><h3>Performance by Day</h3>${barsHtml(days.map(d=>({...d})),'No data')}</div>
+  </div>
  </div>
  <div class="g g4">
   <div class="card"><h3>P&amp;L by Symbol</h3>${barsHtml(groupBy(tr,t=>t.pair||'—').slice(0,10))}</div>
@@ -1372,10 +1390,12 @@ function renderShell(){
  $('#pageTitle').textContent=r.title;
  $('#crumb').innerHTML=`8 Journals / ${esc(r.title)} / ${S.sel==='all'?'All accounts':esc(acctById(S.sel)?.name||'')}`;
  renderNav();renderAcctBtn();
+ $('#filtBtn').hidden=S.route!=='dashboard';
  const nm=S.profile?.display_name||S.user?.email||'Trader';
  $('#avatar').textContent=(nm.trim()[0]||'?').toUpperCase();$('#profName').textContent=nm;
  const light=document.documentElement.dataset.mode==='light';
  $('#themeLbl').textContent=light?'Dark mode':'Light mode';
+ syncFilterBtn();
  $('#themeIco').innerHTML=icon(light?'moon':'sun');
  icons();
 }
@@ -1416,7 +1436,7 @@ function route(){
  }
  if(v!==curView){curView=v;showView(v);window.scrollTo(0,0)}
  if(v==='landing'){$('#navSign').textContent='Sign In';revealSweep()}
- if(v==='app'){closeSide();$('#acctMenu').hidden=true;hideProfileMenu();renderAll()}
+ if(v==='app'){closeSide();$('#acctMenu').hidden=true;$('#filterMenu').hidden=true;hideProfileMenu();renderAll()}
  document.title=v==='app'?`${ROUTES[S.route].title} · 8 Journals`:'8 Journals — Pro Trading Journal';
 }
 function openSide(){$('#side').classList.add('open');$('#sideBackdrop').hidden=false}
@@ -1569,6 +1589,7 @@ const A={
  profileMenu:()=>{$('#profileMenu').hidden?showProfileMenu():hideProfileMenu()},
  changePw:openChangePw,signOut,
  acctMenu:()=>{const m=$('#acctMenu');if(m.hidden){renderAcctMenu();m.hidden=false}else m.hidden=true},
+ filters:()=>{const m=$('#filterMenu');if(m.hidden){m.innerHTML=filterMenuHtml();icons();m.hidden=false;syncFilterBtn()}else m.hidden=true},
  selAcct:el=>selectAccount(el.dataset.id),
  editAcct:el=>{$('#acctMenu').hidden=true;openAccountForm(S.accounts.find(a=>a.rid===el.dataset.rid))},
  addAcct:()=>{$('#acctMenu').hidden=true;openAccountForm()},
@@ -1586,7 +1607,7 @@ const A={
  calNav:el=>{const key=el.dataset.ctx==='dash'?'dCal':'jCal',c=calMonth(key),d=new Date(c.y,c.m+(+el.dataset.dir),1);S[key]={y:d.getFullYear(),m:d.getMonth()};renderPage()},
  jtab:el=>{S.jf.tab=el.dataset.v;renderPage()},
  jview:el=>{S.jf.view=el.dataset.v;renderPage()},
- clearFilters:()=>{S.filters={month:'',session:'',confluence:'',setup:''};renderPage()},
+ clearFilters:()=>{S.filters={month:'',session:'',confluence:'',setup:''};renderPage();syncFilterBtn();refreshFilterMenu()},
  retry:async()=>{await loadData();if(S.loadError)toast('Still failing: '+S.loadError,'error');renderAll()},
  fetchRates:el=>fetchRates(el.closest('[data-action]')),
  resetSpec:()=>{delete S.specs[C.pair];lsSet(K('8j_specs'),JSON.stringify(S.specs));calcRefresh(true)}
@@ -1598,6 +1619,7 @@ document.addEventListener('click',e=>{
   A[a.dataset.action](a,e);
  }
  if(!e.target.closest('#acctMenu,#acctBtn'))$('#acctMenu').hidden=true;
+ if(!e.target.closest('#filterMenu,#filtBtn'))$('#filterMenu').hidden=true;
  if(!e.target.closest('#profileMenu,#profBtn'))hideProfileMenu();
  const o=e.target.closest('#tradeForm .opt');
  if(o){const p=o.parentElement;if(p.dataset.seg){const was=o.classList.contains('on');$$('.opt',p).forEach(x=>x.classList.remove('on'));if(!was)o.classList.add('on')}else o.classList.toggle('on')}
@@ -1617,7 +1639,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
  const t=e.target;
- if(t.dataset.bind==='dfilter'){S.filters[t.dataset.key]=t.value;renderPage()}
+ if(t.dataset.bind==='dfilter'){S.filters[t.dataset.key]=t.value;t.classList.toggle('active',!!t.value);renderPage();syncFilterBtn()}
  else if(t.dataset.bind==='jfilter'){S.jf[t.dataset.key]=t.value;renderPage()}
  else if(t.dataset.calc&&t.tagName==='SELECT')calcInput(t);
  else if(t.dataset.spec&&t.tagName==='SELECT'){setSpecField(t);calcRefresh(true)}
@@ -1641,6 +1663,7 @@ document.addEventListener('keydown',e=>{
  if(modalStack.length){closeModal();return}
  if(!$('#profileMenu').hidden){hideProfileMenu();return}
  if(!$('#acctMenu').hidden){$('#acctMenu').hidden=true;return}
+ if(!$('#filterMenu').hidden){$('#filterMenu').hidden=true;return}
  if($('#side').classList.contains('open'))closeSide();
 });
 // card spotlight follows the pointer
