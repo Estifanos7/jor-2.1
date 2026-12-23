@@ -104,9 +104,7 @@ svg.lucide{width:18px;height:18px;flex:none}
    CARDS
    ===================================================================== */
 .card{position:relative;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:20px;min-width:0;overflow:hidden;box-shadow:var(--hl),var(--sh1);transition:border-color .3s,box-shadow .35s,transform .4s var(--ease)}
-.card::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(380px circle at var(--mx,50%) var(--my,0%),rgba(0,200,255,.09),transparent 45%)}
 .card:hover{border-color:var(--bd2)}
-.card:hover::before{opacity:1}
 .card h3{font-size:14px;margin-bottom:14px;display:flex;align-items:center;gap:9px}
 .card h3 .muted{font-weight:500;font-family:Inter;font-size:12px}
 .card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
@@ -228,9 +226,9 @@ svg.lucide{width:18px;height:18px;flex:none}
 .pill.be{color:var(--be-t);border-color:rgba(255,193,7,.4);background:rgba(255,193,7,.1)}
 .pill.live{color:var(--win-t)}.pill.funded{color:var(--pu)}.pill.demo{color:var(--ac)}.pill.paper{color:var(--mt)}
 .tag{font-size:11px;font-weight:500;padding:1px 8px;border-radius:6px;background:var(--s2);border:1px solid var(--bd);color:var(--tx)}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--cy);box-shadow:0 0 0 3px rgba(0,200,255,.15);flex:none;display:inline-block}
-.dot.live{background:var(--win);box-shadow:0 0 0 3px rgba(38,217,106,.15)}.dot.funded{background:var(--pu);box-shadow:0 0 0 3px rgba(168,85,247,.15)}
-.dot.demo{background:var(--ac);box-shadow:0 0 0 3px rgba(59,130,246,.15)}.dot.paper{background:var(--mt);box-shadow:0 0 0 3px rgba(100,116,139,.15)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--cy);flex:none;display:inline-block}
+.dot.live{background:var(--win)}.dot.funded{background:var(--pu)}
+.dot.demo{background:var(--ac)}.dot.paper{background:var(--mt)}
 
 /* =====================================================================
    AUTH
@@ -306,8 +304,8 @@ svg.lucide{width:18px;height:18px;flex:none}
 .winc i{width:10px;height:10px;border-radius:50%;background:var(--bd2)}
 .winc i:nth-child(1){background:#ff5f57}.winc i:nth-child(2){background:#febc2e}.winc i:nth-child(3){background:#28c840}
 .winc span{margin-left:10px;font-size:11.5px;color:var(--mt)}
-.ministrip{display:flex;flex-wrap:wrap;gap:6px 26px;padding:0 0 14px;margin:-4px 0 14px;border-bottom:1px solid var(--bd)}
-.ministrip span{display:flex;flex-direction:column;gap:1px}
+.ministrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.ministrip span{display:flex;flex-direction:column;gap:2px;min-width:0}
 .ministrip small{font-size:10.5px;color:var(--mt);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
 .ministrip b{font-size:22px;font-weight:700;letter-spacing:-.03em;line-height:1.15}
 .mini-kpi div{border:1px solid var(--bd);background:var(--inp);border-radius:10px;padding:10px 12px}
@@ -510,14 +508,14 @@ html[data-mode=light] .sym-b{color:hsl(var(--h) 70% 34%)}
 .lightbox img{max-width:94vw;max-height:88vh;border-radius:10px;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:pop .35s var(--ease)}
 .lightbox .ib{position:absolute;color:#fff;background:rgba(255,255,255,.12);width:42px;height:42px}
 .lightbox .ib:hover{background:rgba(255,255,255,.25)}
-#toasts{position:fixed;right:16px;bottom:16px;z-index:200;display:flex;flex-direction:column;gap:10px;max-width:calc(100vw - 32px)}
-.toast{--tc:var(--ac);position:relative;overflow:hidden;display:flex;gap:12px;align-items:center;padding:12px 16px 12px 12px;border-radius:12px;background:var(--s1);border:1px solid var(--bd2);box-shadow:var(--sh2);animation:pop .4s var(--ease);min-width:240px;cursor:pointer;color:var(--hd);font-weight:500;transition:opacity .25s,transform .25s}
+#toasts{position:fixed;right:16px;bottom:16px;z-index:200;display:flex;flex-direction:column;gap:10px;max-width:calc(100vw - 32px);pointer-events:none}
+.toast{--tc:var(--ac);position:relative;overflow:hidden;display:flex;gap:12px;align-items:center;padding:12px 16px 12px 12px;border-radius:12px;background:var(--s1);border:1px solid var(--bd2);box-shadow:var(--sh2);animation:pop .4s var(--ease);min-width:240px;color:var(--hd);font-weight:500;transition:opacity .25s,transform .25s;pointer-events:none}
 .toast.out{opacity:0;transform:translateX(20px)}
 .toast .ti{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,transparent);flex:none}
 .toast .ti svg{width:16px;height:16px}
 .toast::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--tc);transform-origin:left;animation:shrink var(--dur,3.2s) linear forwards}
 .toast.success{--tc:var(--win)}.toast.error{--tc:var(--loss)}
-.cfgwarn{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:300;max-width:92vw;box-shadow:var(--sh2);background:var(--s1)}
+.cfgwarn{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:300;max-width:92vw;box-shadow:var(--sh2);background:var(--s1);pointer-events:none}
 #boot{position:fixed;inset:0;z-index:400;background:var(--bg);display:flex;align-items:center;justify-content:center}
 .boot-mark{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,var(--cy),var(--pu));display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;letter-spacing:-.04em;color:#04101f;position:relative;box-shadow:0 16px 40px -8px rgba(0,200,255,.5)}
 .boot-mark::after{content:"";position:absolute;inset:-6px;border-radius:21px;border:2px solid var(--cy);animation:ping 1.6s ease-out infinite}
@@ -750,7 +748,7 @@ function toast(msg,type='info'){
  el.className='toast '+type;el.style.setProperty('--dur',dur+'ms');
  el.innerHTML=`<span class="ti">${icon(type==='success'?'circle-check':type==='error'?'triangle-alert':'info')}</span><span>${esc(msg)}</span>`;
  const kill=()=>{el.classList.add('out');setTimeout(()=>el.remove(),260)};
- el.addEventListener('click',kill);$('#toasts').appendChild(el);icons();setTimeout(kill,dur);
+ $('#toasts').appendChild(el);icons();setTimeout(kill,dur);
 }
 function pwScore(p){let s=0;if(p.length>=8)s++;if(/[a-z]/.test(p)&&/[A-Z]/.test(p))s++;if(/\d/.test(p))s++;if(/[^A-Za-z0-9]/.test(p))s++;if(p.length>=12)s++;return s}
 const PWL=['Very weak','Weak','Fair','Good','Strong','Excellent'];
@@ -1083,20 +1081,20 @@ function renderJournal(){
  const js=computeStats(tr,0);
  const minis=`<div class="minis"><span class="mini"><b>${tr.length}</b>trade${tr.length===1?'':'s'}</span><span class="mini"><b class="t-${cls(js.pnl)}">${pnlTxt(js.pnl)}</b>net P&amp;L</span><span class="mini"><b>${nf(js.winRate,1)}%</b>win rate</span><span class="mini"><b class="t-win">${js.w}</b>W<b class="t-loss" style="margin-left:6px">${js.l}</b>L<b class="t-be" style="margin-left:6px">${js.be}</b>BE</span></div>`;
  if(j.view==='grid'){
-  return banner+head+minis+`<div class="tgrid">${tr.map(t=>`<div class="tcard" style="--oc:var(--${t.outcome})">
+  return banner+head+minis+`<div class="tgrid">${tr.map(t=>`<div class="tcard" style="--oc:var(--${t.outcome})" data-action="editTrade" data-rid="${esc(t.rid)}" role="button" tabindex="0">
    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">${sym(t.pair)}<b class="t-${cls(t.pnl)}" style="font-size:18px;letter-spacing:-.02em">${pnlTxt(t.pnl)}</b></div>
    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${dirPill(t.direction)}<span class="pill ${t.outcome} dot">${OUT[t.outcome]}</span>${t.setup?`<span class="pill">Setup ${esc(t.setup)}</span>`:''}${t.emotion?`<span class="pill">${esc(t.emotion)}</span>`:''}</div>
    <div class="muted small">${fmtDate(t.date)} · ${esc(t.session||'—')} · RR ${t.rr!=null?nf(t.rr,1):'—'} · ${esc(acctById(t.accountId)?.name||'Unassigned')}</div>
    ${t.confluence.length||t.trend.length?`<div class="tgs">${[...t.confluence,...t.trend].map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`:''}
    ${t.images.length?`<div class="thumbs">${t.images.slice(0,4).map((im,i)=>`<div class="thumb"><img src="${esc(im)}" alt="Screenshot" data-action="lightbox" data-rid="${esc(t.rid)}" data-i="${i}"></div>`).join('')}</div>`:''}
    ${t.notes?`<div class="small muted" style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(t.notes)}</div>`:''}
-   <div style="margin-top:auto"><button class="btn sm" data-action="editTrade" data-rid="${esc(t.rid)}">${icon('pencil')}Edit</button></div></div>`).join('')}</div>`;
+   </div>`).join('')}</div>`;
  }
- return banner+head+minis+`<div class="card" style="padding:0;overflow:hidden"><div class="twrap tall"><table class="t"><thead><tr><th>Date</th><th>Pair</th><th>Direction</th><th>Session</th><th>Confluence</th><th>Trend</th><th class="num">RR</th><th class="num">P&amp;L</th><th>Setup</th><th>Outcome</th><th>Shots</th><th>Notes</th><th></th></tr></thead><tbody>
- ${tr.map(t=>`<tr><td style="white-space:nowrap;color:var(--hd)">${fmtDate(t.date)}</td><td>${sym(t.pair)}</td><td>${dirPill(t.direction)}</td><td>${esc(t.session||'—')}</td><td>${tagList(t.confluence)}</td><td>${tagList(t.trend)}</td>
+ return banner+head+minis+`<div class="card" style="padding:0;overflow:hidden"><div class="twrap tall"><table class="t"><thead><tr><th>Date</th><th>Pair</th><th>Direction</th><th>Session</th><th>Confluence</th><th>Trend</th><th class="num">RR</th><th class="num">P&amp;L</th><th>Setup</th><th>Outcome</th><th>Shots</th><th>Notes</th></tr></thead><tbody>
+ ${tr.map(t=>`<tr data-action="editTrade" data-rid="${esc(t.rid)}" tabindex="0" style="cursor:pointer"><td style="white-space:nowrap;color:var(--hd)">${fmtDate(t.date)}</td><td>${sym(t.pair)}</td><td>${dirPill(t.direction)}</td><td>${esc(t.session||'—')}</td><td>${tagList(t.confluence)}</td><td>${tagList(t.trend)}</td>
  <td class="num">${t.rr!=null?nf(t.rr,1):'—'}</td><td class="num"><b class="t-${cls(t.pnl)}">${pnlTxt(t.pnl)}</b></td><td>${t.setup?`<span class="pill">${esc(t.setup)}</span>`:'<span class="muted">—</span>'}</td><td><span class="pill ${t.outcome} dot">${OUT[t.outcome]}</span></td><td>${shotBtn(t)}</td>
  <td style="max-width:200px"><div title="${esc(t.notes)}" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px">${esc(t.notes)||'<span class="muted">—</span>'}</div></td>
- <td><button class="ib" data-action="editTrade" data-rid="${esc(t.rid)}" aria-label="Edit trade">${icon('pencil')}</button></td></tr>`).join('')}</tbody></table></div></div>`;
+ </tr>`).join('')}</tbody></table></div></div>`;
 }
 function openDay(date,ctx){
  const list=(ctx==='dash'?filteredTrades():journalTrades()).filter(t=>t.date===date).sort(cmpDesc);
@@ -1691,7 +1689,7 @@ document.addEventListener('drop',e=>{const dz=e.target.closest?.('#tf-dz');if(dz
 document.addEventListener('keydown',e=>{
  const lb=$('.lightbox');
  if(lb&&e.key==='ArrowRight')lb._nav?.(1);if(lb&&e.key==='ArrowLeft')lb._nav?.(-1);
- if(e.key==='Enter'&&e.target.matches?.('.aitem[data-action]')){e.target.click()}
+ if(e.key==='Enter'&&e.target.matches?.('.aitem[data-action],.tcard[data-action],tr[data-action]')){e.target.click()}
  if(e.key!=='Escape')return;
  if(closeLightbox())return;
  if(modalStack.length){closeModal();return}
@@ -1700,12 +1698,6 @@ document.addEventListener('keydown',e=>{
  if(!$('#filterMenu').hidden){$('#filterMenu').hidden=true;return}
  if($('#side').classList.contains('open'))closeSide();
 });
-// card spotlight follows the pointer
-let spRaf=0;
-document.addEventListener('pointermove',e=>{
- const c=e.target.closest?.('.card');if(!c||spRaf)return;
- spRaf=requestAnimationFrame(()=>{spRaf=0;const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')});
-},{passive:true});
 window.addEventListener('scroll',()=>{$('#lnav').classList.toggle('scrolled',window.scrollY>8)},{passive:true});
 window.addEventListener('hashchange',route);
 window.addEventListener('resize',debounce(()=>afterRender(false),150));
