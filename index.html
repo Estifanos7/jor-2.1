@@ -174,7 +174,7 @@ svg.lucide{width:18px;height:18px;flex:none}
    ===================================================================== */
 .btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 18px;border-radius:7px;font-weight:600;font-size:13.5px;letter-spacing:-.01em;border:1px solid var(--bd);background:linear-gradient(180deg,var(--s2),var(--s1));color:var(--hd);box-shadow:var(--hl),0 1px 2px rgba(0,0,0,.18);transition:transform .25s var(--ease),border-color .2s,box-shadow .25s,filter .2s;white-space:nowrap}
 .btn:hover{border-color:var(--bd2);transform:translateY(-1px);box-shadow:var(--hl),0 10px 22px -12px rgba(0,0,0,.55)}
-.btn:active{transform:translateY(0) scale(.98)}
+.btn:active{transform:translateY(-1px);filter:brightness(.94)}
 .btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
 .btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.22) 50%,transparent 70%);transform:translateX(-130%);transition:transform .8s var(--ease);pointer-events:none;opacity:0}
 .btn.primary::after,.btn.cyan::after{opacity:1}
@@ -194,7 +194,7 @@ svg.lucide{width:18px;height:18px;flex:none}
 .ib{position:relative;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border-radius:9px;color:var(--mt);transition:background .2s,color .2s,transform .2s;flex:none}
 .fcount{position:absolute;top:1px;right:1px;min-width:15px;height:15px;padding:0 4px;border-radius:99px;background:var(--ac);color:#fff;font-size:9.5px;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:Inter;box-shadow:0 0 0 2px var(--s1)}
 .ib:hover{background:var(--hover);color:var(--hd)}
-.ib:active{transform:scale(.92)}
+.ib:active{background:var(--hover);color:var(--hd)}
 .input,.select,.textarea{width:100%;min-width:0;max-width:100%;background:var(--inp);border:1px solid var(--bd);border-radius:7px;height:40px;padding:0 12px;outline:none;transition:border-color .2s,box-shadow .2s,background .2s}
 .input:hover,.select:hover,.textarea:hover{border-color:var(--bd2)}
 .textarea{height:auto;padding:10px 12px;resize:vertical;min-height:90px;line-height:1.5}
@@ -306,7 +306,10 @@ svg.lucide{width:18px;height:18px;flex:none}
 .winc i{width:10px;height:10px;border-radius:50%;background:var(--bd2)}
 .winc i:nth-child(1){background:#ff5f57}.winc i:nth-child(2){background:#febc2e}.winc i:nth-child(3){background:#28c840}
 .winc span{margin-left:10px;font-size:11.5px;color:var(--mt)}
-.mini-kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.ministrip{display:flex;flex-wrap:wrap;gap:6px 26px;padding:0 0 14px;margin:-4px 0 14px;border-bottom:1px solid var(--bd)}
+.ministrip span{display:flex;flex-direction:column;gap:1px}
+.ministrip small{font-size:10.5px;color:var(--mt);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.ministrip b{font-size:22px;font-weight:700;letter-spacing:-.03em;line-height:1.15}
 .mini-kpi div{border:1px solid var(--bd);background:var(--inp);border-radius:10px;padding:10px 12px}
 .mini-kpi small{display:block;font-size:10.5px;color:var(--mt);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
 .mini-kpi b{font-size:20px;font-weight:700;letter-spacing:-.03em}
@@ -361,6 +364,7 @@ svg.lucide{width:18px;height:18px;flex:none}
 .acctbtn:hover{border-color:var(--ac);box-shadow:0 0 0 3px rgba(59,130,246,.12)}
 .acctbtn .nm{font-weight:600;font-size:13px;color:var(--hd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .acctbtn .bal{font-size:11px;color:var(--mt);display:block;line-height:1.1}
+#tbAdd{height:38px}
 .acctmenu{position:absolute;right:0;top:68px;width:390px;max-height:70vh;overflow:auto;border-radius:12px;padding:8px;background:var(--s1);box-shadow:var(--sh2);border:1px solid var(--bd);animation:pop .22s var(--ease)}
 .filtermenu{position:absolute;right:0;top:68px;width:320px;max-height:74vh;overflow:auto;border-radius:12px;padding:12px;background:var(--s1);box-shadow:var(--sh2);border:1px solid var(--bd);animation:pop .22s var(--ease)}
 .filtermenu .mh2{padding:2px 2px 10px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--mt)}
@@ -384,8 +388,12 @@ main{padding:88px 16px 48px 100px}
  .side{transform:translateX(-125%);width:230px}.side.open{transform:none}.side .lbl{opacity:1}
  .topbar{left:8px;right:8px;top:8px;padding-left:6px;height:54px}.acctmenu,.filtermenu{left:0;right:0;width:auto}
  main{padding:78px 10px 32px}.pmenu{left:12px;bottom:84px}
- .acctbtn{max-width:150px}.acctbtn .bal{display:none}.crumb{display:none}
- .hide-m{display:none}.topbar .btn{padding:0 11px}
+ .acctbtn{height:34px;padding:0 9px;gap:7px;max-width:none}.acctbtn .nm,.acctbtn .bal{display:none}
+ .crumb{display:none}
+ .hide-m{display:none}
+ #tbAdd{height:34px;padding:0 10px}
+ #filtBtn{width:30px;height:30px}
+ .topbar h1{font-size:16px}
 }
 @media(min-width:768px){.hamb{display:none}}
 
@@ -564,10 +572,10 @@ html[data-mode=light] .sym-b{color:hsl(var(--h) 70% 34%)}
   <div class="grid-prev">
    <div class="card reveal">
     <div class="winc"><i></i><i></i><i></i><span>8 Journals · Dashboard · sample data</span></div>
-    <div class="mini-kpi">
-     <div><small>Total P&amp;L</small><b class="t-win">+$12,480</b></div>
-     <div><small>Win rate</small><b class="t-hd">68%</b></div>
-     <div><small>Profit factor</small><b class="t-cy">2.4</b></div>
+    <div class="ministrip">
+     <span><small>Total P&amp;L</small><b class="t-win">+$12,480</b></span>
+     <span><small>Win rate</small><b class="t-hd">68%</b></span>
+     <span><small>Profit factor</small><b class="t-cy">2.4</b></span>
     </div>
     <svg viewBox="0 0 400 130" class="draw" style="width:100%;height:150px;display:block" preserveAspectRatio="none">
      <defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00c8ff" stop-opacity=".3"/><stop offset="1" stop-color="#00c8ff" stop-opacity="0"/></linearGradient></defs>
@@ -664,7 +672,7 @@ html[data-mode=light] .sym-b{color:hsl(var(--h) 70% 34%)}
   <button class="ib hamb" data-action="openSide" aria-label="Menu"><i data-lucide="menu"></i></button>
   <div class="ttl"><h1 id="pageTitle">Dashboard</h1><div class="crumb" id="crumb"></div></div>
   <button class="ib" data-action="filters" id="filtBtn" aria-label="Dashboard filters" title="Filters"><i data-lucide="sliders-horizontal"></i><span class="fcount" id="filtCount" hidden>0</span></button>
-  <button class="btn primary sm" data-action="addTrade" id="tbAdd" style="height:38px"><i data-lucide="plus"></i><span class="hide-m">Add Trade</span></button>
+  <button class="btn primary sm" data-action="addTrade" id="tbAdd"><i data-lucide="plus"></i><span class="hide-m">Add Trade</span></button>
   <button class="acctbtn" data-action="acctMenu" id="acctBtn"></button>
   <div class="acctmenu" id="acctMenu" hidden></div>
   <div class="filtermenu" id="filterMenu" hidden></div>
@@ -917,10 +925,14 @@ function drawEquity(el){
  const n=pts.length,X=i=>pl+i/(n-1)*(W-pl-pr),Y=v=>pt+(1-(v-mn)/(mx-mn))*(H-pt-pb);
  let g='',segs='';
  for(let k=0;k<=4;k++){const v=mn+(mx-mn)*k/4,y=Y(v).toFixed(1);g+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" style="stroke:var(--bd)" stroke-dasharray="2 5"/><text x="${pl-10}" y="${(+y+4).toFixed(1)}" text-anchor="end" class="ax">${compactBal(v)}</text>`}
- for(let i=1;i<n;i++){const a=pts[i-1],b=pts[i];const c=b.v>a.v?'var(--win)':b.v<a.v?'var(--loss)':'var(--be)';
-  segs+=`<line x1="${X(i-1).toFixed(1)}" y1="${Y(a.v).toFixed(1)}" x2="${X(i).toFixed(1)}" y2="${Y(b.v).toFixed(1)}" style="stroke:${c}" stroke-width="2.6" stroke-linecap="round"/>`}
- const line=pts.map((p,i)=>`${X(i).toFixed(1)} ${Y(p.v).toFixed(1)}`).join(' L');
- const area=`M${line} L${X(n-1).toFixed(1)} ${H-pb} L${X(0).toFixed(1)} ${H-pb} Z`;
+ // liquid curve: Catmull-Rom → cubic bezier, one smooth path per segment so colours stay per-trade
+ const P=pts.map((p,i)=>({x:X(i),y:Y(p.v)})),q=k=>P[Math.max(0,Math.min(n-1,k))];
+ const seg=k=>{const a=q(k-2),b=q(k-1),c=q(k),d=q(k+1);
+  return `C${(b.x+(c.x-a.x)/6).toFixed(1)} ${(b.y+(c.y-a.y)/6).toFixed(1)},${(c.x-(d.x-b.x)/6).toFixed(1)} ${(c.y-(d.y-b.y)/6).toFixed(1)},${c.x.toFixed(1)} ${c.y.toFixed(1)}`};
+ for(let i=1;i<n;i++){const a=pts[i-1],b=pts[i];const col=b.v>a.v?'var(--win)':b.v<a.v?'var(--loss)':'var(--be)';
+  segs+=`<path d="M${P[i-1].x.toFixed(1)} ${P[i-1].y.toFixed(1)} ${seg(i)}" fill="none" style="stroke:${col}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`}
+ const lineD=`M${P[0].x.toFixed(1)} ${P[0].y.toFixed(1)} `+pts.slice(1).map((_,k)=>seg(k+1)).join(' ');
+ const area=`${lineD} L${P[n-1].x.toFixed(1)} ${H-pb} L${P[0].x.toFixed(1)} ${H-pb} Z`;
  const base=Y(pts[0].v).toFixed(1),last=pts[n-1],lc=last.v>=pts[0].v?'var(--win)':'var(--loss)';
  el.innerHTML=`<svg width="${W}" height="${H}" style="display:block;touch-action:pan-y"><defs><linearGradient id="eqg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00c8ff" stop-opacity=".26"/><stop offset="1" stop-color="#00c8ff" stop-opacity="0"/></linearGradient></defs>
  ${g}<path d="${area}" fill="url(#eqg)"/><line x1="${pl}" x2="${W-pr}" y1="${base}" y2="${base}" style="stroke:var(--mt)" stroke-dasharray="6 4" opacity=".55"/>
@@ -1519,9 +1531,16 @@ async function doGoogle(){
 }
 async function signOut(){
  hideProfileMenu();
- const {error}=await sb.auth.signOut();
- if(error){toast('Sign out failed: '+error.message,'error');return}
- location.hash='#/';
+ let error=null;
+ try{({error}=await sb.auth.signOut({scope:'local'}))}catch(e){error=e}
+ const msg=error?(error.message||String(error)):'';
+ // "Auth session missing" just means there is nothing left to end — still a successful sign-out
+ if(error&&!/session missing|no session|not authenticated/i.test(msg)){toast('Sign out failed: '+msg,'error');return}
+ S.user=null;S.profile=null;S.accounts=[];S.trades=[];S.lastRoute=null;
+ modalStack.slice().forEach(m=>closeModal(m));
+ $('#boot').hidden=true;curView='';
+ if(location.hash==='#/')route();else location.hash='#/';
+ toast('Signed out','success');
 }
 function openChangePw(){
  hideProfileMenu();
