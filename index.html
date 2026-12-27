@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0e0e10">
-<title>8 Journals — Pro Trading Journal</title>
+<title>TradingCarta — Pro Trading Journal</title>
 <!--
 =====================================================================
  SUPABASE SETUP (run once in the SQL editor; safe for existing tables)
@@ -537,20 +537,20 @@ html[data-mode=light] .sym-b{color:hsl(var(--h) 70% 34%)}
 </style>
 </head>
 <body>
-<div id="boot"><div class="boot-mark">8</div></div>
+<div id="boot"><div class="boot-mark">T</div></div>
 
 <!-- ============ LANDING ============ -->
 <section id="landing" hidden>
  <nav class="lnav" id="lnav"><div class="container">
-  <div class="logo"><b>8</b>Journals</div>
+  <div class="logo"><b>T</b>TradingCarta</div>
   <div style="display:flex;gap:10px;align-items:center">
    <button class="ib" data-action="toggleTheme" aria-label="Toggle theme"><i data-lucide="sun"></i></button>
    <button class="btn sm" data-action="signinNav" id="navSign">Sign In</button>
   </div></div></nav>
  <header class="hero"><div class="container">
-  <div class="badge"><span class="live"></span>Pro Trading Journal · v2.0</div>
+  <div class="badge"><span class="live"></span>Trading journal + chart replay</div>
   <h1>Trade smarter.<br><span class="grad">Journal deeper.</span><br>Win consistently.</h1>
-  <p>Log every trade, size every position, and see exactly where your edge lives — across every account you trade.</p>
+  <p>Log your trades, replay the market candle by candle, and see exactly where your edge lives — across every account you trade.</p>
   <div class="btns">
    <button class="btn cyan" data-action="launch">Launch App <i data-lucide="arrow-right"></i></button>
    <button class="btn" data-action="scrollTo" data-to="features">Explore features</button>
@@ -570,7 +570,7 @@ html[data-mode=light] .sym-b{color:hsl(var(--h) 70% 34%)}
   <p class="lead reveal">A dashboard built for how traders actually work.</p>
   <div class="grid-prev">
    <div class="card reveal">
-    <div class="winc"><i></i><i></i><i></i><span>8 Journals · Dashboard · sample data</span></div>
+    <div class="winc"><i></i><i></i><i></i><span>TradingCarta · Dashboard · sample data</span></div>
     <div class="ministrip">
      <span><small>Total P&amp;L</small><b class="t-win">+$12,480</b></span>
      <span><small>Win rate</small><b class="t-hd">68%</b></span>
@@ -587,8 +587,11 @@ html[data-mode=light] .sym-b{color:hsl(var(--h) 70% 34%)}
  </div></section>
  <section class="sec" id="features"><div class="container">
   <h2 class="reveal">Everything you need to improve</h2>
-  <p class="lead reveal">Five tools, one journal.</p>
+  <p class="lead reveal">Chart, practise and journal in one place.</p>
   <div class="feat">
+   <div class="card reveal"><div class="chip"><i data-lucide="chart-candlestick"></i></div><h3>Chart <span class="tag">New</span></h3><p>A full-screen chart for EURUSD, GBPUSD and gold, from 1 minute to weekly, in your own time zone.</p></div>
+   <div class="card reveal"><div class="chip pu"><i data-lucide="rewind"></i></div><h3>Bar Replay <span class="tag">New</span></h3><p>Backtest on 10 years of history, 2016 to 2025. Step through candles and take practice trades.</p></div>
+   <div class="card reveal"><div class="chip ac"><i data-lucide="pencil-ruler"></i></div><h3>Drawing Tools <span class="tag">New</span></h3><p>Trend lines, levels, boxes and Fibonacci, plus indicators. Lock what you want to keep.</p></div>
    <div class="card reveal"><div class="chip"><i data-lucide="layout-dashboard"></i></div><h3>Dashboard</h3><p>Equity curve, win rate, profit factor, streaks and breakdowns by symbol, session, setup and emotion.</p></div>
    <div class="card reveal"><div class="chip ac"><i data-lucide="calendar-days"></i></div><h3>Calendar</h3><p>A P&amp;L calendar that shows your best and worst days. Click a day to open its trades.</p></div>
    <div class="card reveal"><div class="chip loss"><i data-lucide="trending-down"></i></div><h3>Drawdown</h3><p>Maximum drawdown measured from your peak, so risk is never a surprise.</p></div>
@@ -596,16 +599,26 @@ html[data-mode=light] .sym-b{color:hsl(var(--h) 70% 34%)}
    <div class="card reveal"><div class="chip be"><i data-lucide="shield-check"></i></div><h3>Secure</h3><p>Your data is protected by row-level security. Only you can read your journal.</p></div>
   </div>
  </div></section>
+ <section class="sec"><div class="container">
+  <h2 class="reveal">Coming soon</h2>
+  <p class="lead reveal">What we are building next.</p>
+  <div class="feat">
+   <div class="card reveal"><div class="chip win"><i data-lucide="activity"></i></div><h3>Live Prices</h3><p>Current market prices on the chart, next to the history.</p></div>
+   <div class="card reveal"><div class="chip be"><i data-lucide="target"></i></div><h3>Playbook</h3><p>Write down your setups and the rules for each one.</p></div>
+   <div class="card reveal"><div class="chip ac"><i data-lucide="users"></i></div><h3>Community</h3><p>Meet and learn from other traders.</p></div>
+   <div class="card reveal"><div class="chip pu"><i data-lucide="graduation-cap"></i></div><h3>Learn Forex</h3><p>Lessons for building your foundation as a trader.</p></div>
+  </div>
+ </div></section>
   <section class="container"><div class="cta reveal">
   <h2>Ready to trade with a plan?</h2><p class="muted" style="margin:0 0 22px">Start journaling in under a minute.</p>
   <a href="#/auth" style="font-weight:600;font-size:14.5px;color:var(--hd)">Already have an account? Sign in →</a>
  </div></section>
- <footer class="foot"><div class="container"><div class="logo" style="font-size:15px"><b style="width:26px;height:26px;font-size:14px;border-radius:8px">8</b>Journals</div><span>© <span id="yr"></span> 8 Journals. Trading involves risk. Not financial advice.</span></div></footer>
+ <footer class="foot"><div class="container"><div class="logo" style="font-size:15px"><b style="width:26px;height:26px;font-size:14px;border-radius:8px">T</b>TradingCarta</div><span>© <span id="yr"></span> TradingCarta. Trading involves risk. Not financial advice.</span></div></footer>
 </section>
 
 <!-- ============ AUTH ============ -->
 <section id="auth" class="auth-wrap" hidden>
- <a href="#/" class="logo"><b>8</b>Journals</a>
+ <a href="#/" class="logo"><b>T</b>TradingCarta</a>
  <div class="auth-card" id="authCard">
   <div class="auth-half" id="halfSignin">
    <form id="formSignin" novalidate>
@@ -639,8 +652,8 @@ html[data-mode=light] .sym-b{color:hsl(var(--h) 70% 34%)}
    </form>
   </div>
   <div class="auth-overlay">
-   <div class="ov ov-sign"><div class="mark">8</div><h2>New here?</h2><p>Create an account and start journaling your trades.</p><button class="btn" data-action="authMode" data-mode="register">Create account</button></div>
-   <div class="ov ov-reg"><div class="mark">8</div><h2>Welcome back!</h2><p>Already have an account? Sign in to continue.</p><button class="btn" data-action="authMode" data-mode="signin">Sign in</button></div>
+   <div class="ov ov-sign"><div class="mark">T</div><h2>New here?</h2><p>Create an account and start journaling your trades.</p><button class="btn" data-action="authMode" data-mode="register">Create account</button></div>
+   <div class="ov ov-reg"><div class="mark">T</div><h2>Welcome back!</h2><p>Already have an account? Sign in to continue.</p><button class="btn" data-action="authMode" data-mode="signin">Sign in</button></div>
   </div>
  </div>
  <a href="#/" class="muted small">← Back to home</a>
@@ -650,7 +663,7 @@ html[data-mode=light] .sym-b{color:hsl(var(--h) 70% 34%)}
 <div id="app" hidden>
  <div class="backdrop" id="sideBackdrop" hidden data-action="closeSide"></div>
  <aside class="side glass" id="side">
-  <div class="logo"><b>8</b><span class="lbl">Journals</span></div>
+  <div class="logo"><b>T</b><span class="lbl">TradingCarta</span></div>
   <nav id="nav"></nav>
   <div class="sp"></div>
   <button class="navbtn" data-action="toggleTheme" id="themeBtn"><span id="themeIco" style="display:flex"><i data-lucide="sun"></i></span><span class="lbl" id="themeLbl">Light mode</span></button>
@@ -691,6 +704,8 @@ const ROUTES={
  journal:{title:'Journal',icon:'book-open',render:()=>renderJournal()},
  chart:{title:'Chart',icon:'chart-candlestick',render:()=>''},
  playbook:{title:'Playbook',icon:'target',render:()=>renderPlaybook()},
+ community:{title:'Community',icon:'users',render:()=>comingSoon('users','Community','A place to meet and learn from other traders is on its way.')},
+ learn:{title:'Learn Forex',icon:'graduation-cap',render:()=>comingSoon('graduation-cap','Learn Forex','Forex lessons are on their way.')},
  settings:{title:'Settings',icon:'settings',render:()=>renderSettings()}
 };
 
@@ -1274,7 +1289,8 @@ function renderSettings(){
   <div style="display:flex;gap:8px;align-items:center"><span class="muted small" style="flex:1">${m.n} trade${m.n===1?'':'s'}</span><button class="btn sm" data-action="editAcct" data-rid="${esc(a.rid)}">${icon('pencil')}Edit</button><button class="btn sm danger" data-action="delAcct" data-rid="${esc(a.rid)}" aria-label="Delete account">${icon('trash-2')}</button></div></div>`}).join('')}</div>`
  :`<div class="card empty"><div class="ic">${icon('wallet')}</div><h3>No accounts yet</h3><p class="muted" style="margin:0 0 18px">Add one to start logging trades.</p><button class="btn primary" data-action="addAcct">${icon('plus')}Add account</button></div>`}`;
 }
-function renderPlaybook(){return `<div class="card empty" style="padding:84px 20px;overflow:hidden"><div class="orb">${icon('target')}</div><div class="eyebrow" style="margin-bottom:8px">Playbook</div><h2 style="font-size:34px;font-weight:800;margin-bottom:10px">Coming Soon</h2><p class="muted" style="margin:0">Your trading playbook is on its way.</p></div>`}
+const comingSoon=(ico,name,text)=>`<div class="card empty" style="padding:84px 20px;overflow:hidden"><div class="orb">${icon(ico)}</div><div class="eyebrow" style="margin-bottom:8px">${name}</div><h2 style="font-size:34px;font-weight:800;margin-bottom:10px">Coming Soon</h2><p class="muted" style="margin:0">${text}</p></div>`;
+function renderPlaybook(){return comingSoon('target','Playbook','Your trading playbook is on its way.')}
 
 /* calculator removed */
 
@@ -1286,7 +1302,7 @@ function renderNav(){
 function renderShell(){
  const r=ROUTES[S.route]||ROUTES.dashboard;
  $('#pageTitle').textContent=r.title;
- $('#crumb').innerHTML=`8 Journals / ${esc(r.title)} / ${S.sel==='all'?'All accounts':esc(acctById(S.sel)?.name||'')}`;
+ $('#crumb').innerHTML=`TradingCarta / ${esc(r.title)} / ${S.sel==='all'?'All accounts':esc(acctById(S.sel)?.name||'')}`;
  renderNav();renderAcctBtn();
  $('#filtBtn').hidden=S.route!=='dashboard';
  const nm=S.profile?.display_name||S.user?.email||'Trader';
@@ -1343,7 +1359,7 @@ function route(){
  if(v!==curView){curView=v;showView(v);window.scrollTo(0,0)}
  if(v==='landing'){$('#navSign').textContent='Sign In';revealSweep()}
  if(v==='app'){closeSide();$('#acctMenu').hidden=true;$('#filterMenu').hidden=true;hideProfileMenu();renderAll()}
- document.title=v==='app'?`${ROUTES[S.route].title} · 8 Journals`:'8 Journals — Pro Trading Journal';
+ document.title=v==='app'?`${ROUTES[S.route].title} · TradingCarta`:'TradingCarta — Pro Trading Journal';
 }
 function openSide(){$('#side').classList.add('open');$('#sideBackdrop').hidden=false}
 function closeSide(){$('#side').classList.remove('open');$('#sideBackdrop').hidden=true}
