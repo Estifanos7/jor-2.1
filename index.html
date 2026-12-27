@@ -378,6 +378,10 @@ svg.lucide{width:18px;height:18px;flex:none}
 .aitem .t2{font-size:12px;color:var(--mt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aitem .nums{text-align:right;font-size:12px;line-height:1.4}
 main{padding:88px 16px 48px 100px}
 .page{max-width:1320px;margin:0 auto}
+/* chart page: fill everything below the top bar */
+body.on-chart main{padding:82px 12px 12px 88px}
+#chartHost{height:calc(100vh - 94px);height:calc(100dvh - 94px);border-radius:14px;overflow:hidden}
+#chartHost iframe{display:block;width:100%;height:100%;border:0}
 .backdrop{position:fixed;inset:0;background:var(--ov);z-index:45;animation:fade .3s}
 .page.enter .ph,.page.enter .filters{animation:rise .6s var(--ease) backwards;animation-delay:calc(var(--i,0)*55ms)}
 .page.enter .card,.page.enter .tcard,.page.enter .acard{animation:rise .75s var(--ease) backwards;animation-delay:calc(110ms + var(--d,0)*55ms)}
@@ -385,6 +389,7 @@ main{padding:88px 16px 48px 100px}
  .side{transform:translateX(-125%);width:230px}.side.open{transform:none}.side .lbl{opacity:1}
  .topbar{left:8px;right:8px;top:8px;padding-left:6px;height:54px}.acctmenu,.filtermenu{left:0;right:0;width:auto}
  main{padding:78px 10px 32px}.pmenu{left:12px;bottom:84px}
+ body.on-chart main{padding:70px 6px 6px}#chartHost{height:calc(100vh - 76px);height:calc(100dvh - 76px);border-radius:10px}
  .acctbtn{height:34px;padding:0 9px;gap:7px;max-width:none}.acctbtn .nm,.acctbtn .bal{display:none}
  .crumb{display:none}
  .hide-m{display:none}
@@ -663,7 +668,7 @@ html[data-mode=light] .sym-b{color:hsl(var(--h) 70% 34%)}
   <div class="acctmenu" id="acctMenu" hidden></div>
   <div class="filtermenu" id="filterMenu" hidden></div>
  </header>
- <main><div class="page" id="page"></div></main>
+ <main><div class="page" id="page"></div><div id="chartHost" hidden></div></main>
 </div>
 <div class="pmenu glass" id="profileMenu" hidden></div>
 <div id="modals"></div>
@@ -687,6 +692,7 @@ const DOW=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const ROUTES={
  dashboard:{title:'Dashboard',icon:'layout-dashboard',render:()=>renderDashboard()},
  journal:{title:'Journal',icon:'book-open',render:()=>renderJournal()},
+ chart:{title:'Chart',icon:'chart-candlestick',render:()=>''},
  playbook:{title:'Playbook',icon:'target',render:()=>renderPlaybook()},
  settings:{title:'Settings',icon:'settings',render:()=>renderSettings()}
 };
@@ -1294,8 +1300,17 @@ function renderShell(){
  $('#themeIco').innerHTML=icon(light?'moon':'sun');
  icons();
 }
+/* The chart is its own app in /chart/. Its frame is created on first visit and then
+   kept, so replay and zoom survive moving around the journal. */
+function syncChart(){
+ const on=S.route==='chart',h=$('#chartHost');
+ h.hidden=!on;$('#page').hidden=on;document.body.classList.toggle('on-chart',on);
+ if(on&&!h.firstChild){const f=document.createElement('iframe');f.src='chart/index.html';f.title='Price chart';f.allow='fullscreen';h.appendChild(f)}
+}
+function dropChart(){$('#chartHost').replaceChildren();document.body.classList.remove('on-chart')}
 function renderPage(){
  const r=ROUTES[S.route];if(!r)return;
+ syncChart();
  const pg=$('#page'),y=window.scrollY,enter=S.lastRoute!==S.route;S.lastRoute=S.route;
  pg.innerHTML=r.render();icons();
  clearTimeout(renderPage._t);pg.classList.toggle('enter',enter);
@@ -1403,7 +1418,7 @@ async function signOut(){
  const msg=error?(error.message||String(error)):'';
  // "Auth session missing" just means there is nothing left to end — still a successful sign-out
  if(error&&!/session missing|no session|not authenticated/i.test(msg)){toast('Sign out failed: '+msg,'error');return}
- S.user=null;S.profile=null;S.accounts=[];S.trades=[];S.lastRoute=null;
+ S.user=null;S.profile=null;S.accounts=[];S.trades=[];S.lastRoute=null;dropChart();
  modalStack.slice().forEach(m=>closeModal(m));
  $('#boot').hidden=true;curView='';
  if(location.hash==='#/')route();else location.hash='#/';
@@ -1464,6 +1479,7 @@ async function onSession(ev,session){
  if(S.booting)await S.booting;
  if(u){
   if(!S.user||S.user.id!==u.id){
+   dropChart();
    S.booting=bootstrap(u);try{await S.booting}finally{S.booting=null}
    $('#boot').hidden=true;
    if(isAuthHash(location.hash)||!ROUTES[routeName()])history.replaceState(null,'','#/dashboard'); // drop the OAuth/recovery hash
@@ -1471,7 +1487,7 @@ async function onSession(ev,session){
   }else S.user=u;
   if(S.recovery){S.recovery=false;openRecovery()}
  }else{
-  if(S.user){S.user=null;S.profile=null;S.accounts=[];S.trades=[];S.lastRoute=null;modalStack.slice().forEach(m=>closeModal(m));hideProfileMenu()}
+  if(S.user){S.user=null;S.profile=null;S.accounts=[];S.trades=[];S.lastRoute=null;dropChart();modalStack.slice().forEach(m=>closeModal(m));hideProfileMenu()}
   $('#boot').hidden=true;curView='';route();
  }
 }
