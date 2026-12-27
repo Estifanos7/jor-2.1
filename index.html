@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0e0e10">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%2300a8ef%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%239b4df5%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22url%28%23g%29%22/%3E%3Cpath%20d%3D%22M12%2046l13-15%2010%209%2016-21%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2251%22%20cy%3D%2219%22%20r%3D%226%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E">
 <title>TradingCarta — Pro Trading Journal</title>
 <!--
 =====================================================================
@@ -518,8 +519,16 @@ html[data-mode=light] .sym-b{color:hsl(var(--h) 70% 34%)}
 .toast.success{--tc:var(--win)}.toast.error{--tc:var(--loss)}
 .cfgwarn{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:300;max-width:92vw;box-shadow:var(--sh2);background:var(--s1);pointer-events:none}
 #boot{position:fixed;inset:0;z-index:400;background:var(--bg);display:flex;align-items:center;justify-content:center}
-.boot-mark{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,var(--cy),var(--pu));display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;letter-spacing:-.04em;color:#04101f;position:relative;box-shadow:0 16px 40px -8px rgba(0,200,255,.5)}
-.boot-mark::after{content:"";position:absolute;inset:-6px;border-radius:21px;border:2px solid var(--cy);animation:ping 1.6s ease-out infinite}
+.boot-mark{width:72px;height:72px}
+/* loading: the price line draws itself, then the end point pulses */
+.boot-mark .trace{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;animation:trace 2.2s cubic-bezier(.3,.7,.2,1) infinite}
+.boot-mark .dot,.boot-mark .ping{transform-box:fill-box;transform-origin:center}
+.boot-mark .dot{fill:#fff;animation:tracedot 2.2s infinite}
+.boot-mark .ping{fill:none;stroke:#fff;stroke-width:2;opacity:0;animation:tracering 2.2s infinite}
+@keyframes trace{0%{stroke-dashoffset:1;opacity:1}55%,88%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes tracedot{0%,48%{transform:scale(0)}58%{transform:scale(1.3)}66%,88%{transform:scale(1);opacity:1}100%{opacity:0}}
+@keyframes tracering{0%,58%{transform:scale(1);opacity:0}62%{opacity:.8}95%,100%{transform:scale(2.3);opacity:0}}
+@media(prefers-reduced-motion:reduce){.boot-mark *{animation:none!important}}
 .acard{position:relative;border:1px solid var(--bd);border-radius:12px;padding:18px;background:var(--card);box-shadow:var(--hl),var(--sh1);display:flex;flex-direction:column;gap:14px;transition:transform .4s var(--ease),border-color .3s,box-shadow .35s}
 .acard:hover{transform:translateY(-4px);border-color:var(--bd2);box-shadow:var(--hl),var(--sh2)}
 .acard .top{display:flex;gap:12px;align-items:center}
@@ -539,15 +548,17 @@ html[data-mode=light] .sym-b{color:hsl(var(--h) 70% 34%)}
 #landing .winc span{margin-left:0}
 #landing .sec h2{margin-bottom:28px}#landing .sec .lead{margin-top:-16px}
 #landing .feat h3{margin-top:0}
+.logo b,.ov .mark{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%2300a8ef%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%239b4df5%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22url%28%23g%29%22/%3E%3Cpath%20d%3D%22M12%2046l13-15%2010%209%2016-21%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2251%22%20cy%3D%2219%22%20r%3D%226%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E") center/100% no-repeat}
+.ov .mark{border:0;box-shadow:0 0 0 2px rgba(255,255,255,.5)}
 </style>
 </head>
 <body>
-<div id="boot"><div class="boot-mark">T</div></div>
+<div id="boot" role="status" aria-label="Loading"><svg class="boot-mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="bootg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#00a8ef"/><stop offset="1" stop-color="#9b4df5"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#bootg)"/><path class="trace" pathLength="1" d="M12 46l13-15 10 9 16-21"/><circle class="ping" cx="51" cy="19" r="6"/><circle class="dot" cx="51" cy="19" r="6"/></svg></div>
 
 <!-- ============ LANDING ============ -->
 <section id="landing" hidden>
  <nav class="lnav" id="lnav"><div class="container">
-  <div class="logo"><b>T</b>TradingCarta</div>
+  <div class="logo"><b></b>TradingCarta</div>
   <div style="display:flex;gap:10px;align-items:center">
    <button class="ib" data-action="toggleTheme" aria-label="Toggle theme"><i data-lucide="sun"></i></button>
    <button class="btn sm" data-action="signinNav" id="navSign">Sign In</button>
@@ -606,12 +617,12 @@ html[data-mode=light] .sym-b{color:hsl(var(--h) 70% 34%)}
   <h2>Start your journey</h2><p class="muted" style="margin:0 0 22px">Sign in or create an account.</p>
   <a href="#/auth" style="font-weight:600;font-size:14.5px;color:var(--hd)">Sign in</a>
  </div></section>
- <footer class="foot"><div class="container"><div class="logo" style="font-size:15px"><b style="width:26px;height:26px;font-size:14px;border-radius:8px">T</b>TradingCarta</div><span>© <span id="yr"></span> TradingCarta. Trading involves risk. Not financial advice.</span></div></footer>
+ <footer class="foot"><div class="container"><div class="logo" style="font-size:15px"><b style="width:26px;height:26px;font-size:14px;border-radius:8px"></b>TradingCarta</div><span>© <span id="yr"></span> TradingCarta. Trading involves risk. Not financial advice.</span></div></footer>
 </section>
 
 <!-- ============ AUTH ============ -->
 <section id="auth" class="auth-wrap" hidden>
- <a href="#/" class="logo"><b>T</b>TradingCarta</a>
+ <a href="#/" class="logo"><b></b>TradingCarta</a>
  <div class="auth-card" id="authCard">
   <div class="auth-half" id="halfSignin">
    <form id="formSignin" novalidate>
@@ -645,8 +656,8 @@ html[data-mode=light] .sym-b{color:hsl(var(--h) 70% 34%)}
    </form>
   </div>
   <div class="auth-overlay">
-   <div class="ov ov-sign"><div class="mark">T</div><h2>New here?</h2><p>Create an account and start journaling your trades.</p><button class="btn" data-action="authMode" data-mode="register">Create account</button></div>
-   <div class="ov ov-reg"><div class="mark">T</div><h2>Welcome back!</h2><p>Already have an account? Sign in to continue.</p><button class="btn" data-action="authMode" data-mode="signin">Sign in</button></div>
+   <div class="ov ov-sign"><div class="mark"></div><h2>New here?</h2><p>Create an account and start journaling your trades.</p><button class="btn" data-action="authMode" data-mode="register">Create account</button></div>
+   <div class="ov ov-reg"><div class="mark"></div><h2>Welcome back!</h2><p>Already have an account? Sign in to continue.</p><button class="btn" data-action="authMode" data-mode="signin">Sign in</button></div>
   </div>
  </div>
  <a href="#/" class="muted small">← Back to home</a>
@@ -656,7 +667,7 @@ html[data-mode=light] .sym-b{color:hsl(var(--h) 70% 34%)}
 <div id="app" hidden>
  <div class="backdrop" id="sideBackdrop" hidden data-action="closeSide"></div>
  <aside class="side glass" id="side">
-  <div class="logo"><b>T</b><span class="lbl">TradingCarta</span></div>
+  <div class="logo"><b></b><span class="lbl">TradingCarta</span></div>
   <nav id="nav"></nav>
   <div class="sp"></div>
   <button class="navbtn" data-action="toggleTheme" id="themeBtn"><span id="themeIco" style="display:flex"><i data-lucide="sun"></i></span><span class="lbl" id="themeLbl">Light mode</span></button>
