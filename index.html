@@ -559,7 +559,7 @@ html[data-mode=light] .sym-b{color:hsl(var(--h) 70% 34%)}
 #newsTz{font-size:13px;font-weight:600;color:var(--hd);max-width:200px}
 #newsMenu{width:220px}
 .news-opt{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13px}.news-opt:hover{background:var(--hover)}
-@media(max-width:620px){#newsTz{max-width:118px;padding:0 6px}#newsFiltLbl{display:none}}
+@media(max-width:620px){#newsTz{max-width:118px;padding:0 6px}}
 .card.news-list{padding:0}
 .news-row{display:grid;grid-template-columns:52px 52px 1fr auto;gap:12px;align-items:center;padding:13px 16px;border-bottom:1px solid var(--bd)}
 .news-row:last-child{border-bottom:0}.news-row.past{opacity:.5}
@@ -569,6 +569,25 @@ html[data-mode=light] .sym-b{color:hsl(var(--h) 70% 34%)}
 .news-val{display:flex;gap:18px;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--mt);text-align:right}
 .news-val b{display:block;font-size:13px;letter-spacing:0;color:var(--hd);min-width:52px}
 @media(max-width:620px){.news-row{grid-template-columns:48px 52px 1fr}.news-val{grid-column:3;text-align:left}}
+.set{display:grid;grid-template-columns:200px minmax(0,1fr);gap:40px;max-width:900px;margin:0 auto}
+.set-nav{display:flex;flex-direction:column;gap:2px;align-self:start}
+.set-nav button{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;font-size:13.5px;font-weight:600;color:var(--mt);white-space:nowrap;text-align:left}
+.set-nav button svg{width:16px;height:16px}
+.set-nav button:hover{color:var(--hd);background:var(--hover)}.set-nav button[aria-current]{color:var(--hd);background:var(--s2)}
+.set-body header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px;padding-bottom:12px;border-bottom:1px solid var(--bd)}
+.set-body h2{font-size:20px;font-weight:700}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 0;border-bottom:1px solid var(--bd)}
+.set-l{flex:1 1 200px;min-width:0}.set-l b{display:block;font-size:14px;font-weight:600;color:var(--hd)}.set-l span{font-size:12.5px;color:var(--mt)}
+.set-c{display:flex;align-items:center;justify-content:flex-end;gap:8px;max-width:100%}
+.set-c .input{width:240px;max-width:100%}
+.set-val{font-size:13.5px;color:var(--mt);overflow-wrap:anywhere}
+.set-num{text-align:right;margin-right:8px;font-size:13px}.set-num b{display:block;color:var(--hd)}
+.set-seg{display:flex;border:1px solid var(--bd);border-radius:8px;padding:2px}
+.set-seg button{padding:6px 14px;border-radius:6px;font-size:13px;font-weight:600;color:var(--mt)}.set-seg button[aria-pressed=true]{background:var(--s2);color:var(--hd)}
+.set-curs{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:300px}
+.set-curs button{padding:5px 11px;border-radius:7px;border:1px solid var(--bd);font-size:12px;font-weight:600;color:var(--mt)}
+.set-curs button[aria-pressed=true]{border-color:var(--ac);color:var(--hd);background:rgba(59,130,246,.12)}
+@media(max-width:720px){.set{grid-template-columns:minmax(0,1fr);gap:18px}.set-nav{flex-direction:row;overflow-x:auto;scrollbar-width:none}.set-curs{justify-content:flex-start}.set-c{justify-content:flex-start}}
 </style>
 </head>
 <body>
@@ -696,7 +715,7 @@ html[data-mode=light] .sym-b{color:hsl(var(--h) 70% 34%)}
   <button class="ib hamb" data-action="openSide" aria-label="Menu"><i data-lucide="menu"></i></button>
   <div class="ttl"><h1 id="pageTitle">Dashboard</h1><div class="crumb" id="crumb"></div></div>
   <button class="ib" data-action="filters" id="filtBtn" aria-label="Dashboard filters" title="Filters"><i data-lucide="sliders-horizontal"></i><span class="fcount" id="filtCount" hidden>0</span></button>
-  <button class="btn sm" data-action="newsFilter" id="newsFiltBtn" aria-label="Filter currencies" hidden><i data-lucide="sliders-horizontal"></i><span id="newsFiltLbl">Filter</span></button>
+  <button class="ib" data-action="newsFilter" id="newsFiltBtn" aria-label="Filter currencies" title="Filter currencies" hidden><i data-lucide="sliders-horizontal"></i><span class="fcount" id="newsCount" hidden></span></button>
   <select class="acctbtn" id="newsTz" aria-label="Time zone" hidden></select>
   <button class="btn primary sm" data-action="addTrade" id="tbAdd"><i data-lucide="plus"></i><span class="hide-m">Add Trade</span></button>
   <button class="acctbtn" data-action="acctMenu" id="acctBtn"></button>
@@ -1305,16 +1324,56 @@ function renderAcctMenu(){
  `;
  icons();
 }
+const SETTINGS={profile:['user','Profile'],journal:['book-open','Journal'],chart:['chart-candlestick','Chart'],news:['newspaper','News'],appearance:['sun-moon','Appearance']};
+const srow=(label,hint,control)=>`<div class="set-row"><div class="set-l"><b>${label}</b>${hint?`<span>${hint}</span>`:''}</div><div class="set-c">${control}</div></div>`;
+const sseg=(name,value,options)=>`<div class="set-seg" data-set="${name}">${options.map(([v,l])=>`<button data-v="${v}" aria-pressed="${v===value}">${l}</button>`).join('')}</div>`;
+/* The chart keeps its choices in this browser, under the same key it reads itself. */
+const chartPrefs=()=>pref('tc:layout')||{};
+function setChartPref(k,v){dropChart();pref('tc:layout',{...chartPrefs(),[k]:v})}
 function renderSettings(){
- const s=allSummary();
- return `<div class="ph"><div><div class="eyebrow">Settings</div><h2>Accounts</h2><p>Manage the accounts you trade. Deleting an account keeps its trades but unassigns them.</p></div>${S.accounts.length?`<button class="btn primary" data-action="addAcct">${icon('plus')}Add account</button>`:''}</div>
- ${S.accounts.length?`<div class="g g3"><div class="card"><div class="kpi-h"><span class="kpi-l">Accounts</span><span class="chip ac">${icon('wallet')}</span></div><div class="big cu">${S.accounts.length}</div></div>
-  <div class="card"><div class="kpi-h"><span class="kpi-l">Combined balance</span><span class="chip">${icon('wallet')}</span></div><div class="big cu">${money(s.balance)}</div></div>
-  <div class="card"><div class="kpi-h"><span class="kpi-l">Combined P&amp;L</span><span class="chip ${cls(s.pnl)}">${icon('trending-up')}</span></div><div class="big cu t-${cls(s.pnl)}">${pnlTxt(s.pnl)}</div></div></div>
- <div class="agrid">${S.accounts.map(a=>{const m=acctSummary(a);return `<div class="acard"><div class="top"><span class="chip ${a.type==='funded'?'pu':a.type==='demo'?'ac':a.type==='paper'?'be':'win'}">${icon('wallet')}</span><div class="nm"><b>${esc(a.name)}</b><span class="muted small">${esc(a.broker||'No broker')}</span></div><span class="pill ${a.type} dot">${a.type}</span></div>
-  <div class="stats"><div><small>Starting</small><b>${money(a.balance)}</b></div><div><small>Balance</small><b>${money(m.balance)}</b></div><div><small>P&amp;L</small><b class="t-${cls(m.pnl)}">${pnlTxt(m.pnl)}</b></div></div>
-  <div style="display:flex;gap:8px;align-items:center"><span class="muted small" style="flex:1">${m.n} trade${m.n===1?'':'s'}</span><button class="btn sm" data-action="editAcct" data-rid="${esc(a.rid)}">${icon('pencil')}Edit</button><button class="btn sm danger" data-action="delAcct" data-rid="${esc(a.rid)}" aria-label="Delete account">${icon('trash-2')}</button></div></div>`}).join('')}</div>`
- :`<div class="card empty"><div class="ic">${icon('wallet')}</div><h3>No accounts yet</h3><p class="muted" style="margin:0 0 18px">Add one to start logging trades.</p><button class="btn primary" data-action="addAcct">${icon('plus')}Add account</button></div>`}`;
+ if(!SETTINGS[S.setTab])S.setTab=S.accounts.length?'profile':'journal';
+ queueMicrotask(bindSettings);
+ const tab=S.setTab,[,title]=SETTINGS[tab];let body='',action='';
+ if(tab==='profile'){
+  body=srow('Display name','Shown in the menu and your greeting.',`<input class="input" id="setName" maxlength="60" aria-label="Display name" value="${esc(S.profile?.display_name||'')}"><button class="btn" id="setNameSave">Save</button>`)
+   +srow('Email','The address you sign in with.',`<span class="set-val">${esc(S.user?.email||'')}</span>`)
+   +srow('Password','',`<button class="btn" data-action="changePw">Change password</button>`)
+   +srow('Sign out','On this device.',`<button class="btn" data-action="signOut">Sign out</button>`);
+ }else if(tab==='journal'){
+  action=`<button class="btn primary sm" data-action="addAcct">${icon('plus')}Add account</button>`;
+  body=S.accounts.length?S.accounts.map(a=>{const m=acctSummary(a);return srow(esc(a.name),`${esc(a.type[0].toUpperCase()+a.type.slice(1))} · ${esc(a.broker||'No broker')} · ${m.n} trade${m.n===1?'':'s'}`,
+    `<div class="set-num"><b>${money(m.balance)}</b><span class="t-${cls(m.pnl)}">${pnlTxt(m.pnl)}</span></div><button class="ib" data-action="editAcct" data-rid="${esc(a.rid)}" aria-label="Edit account">${icon('pencil')}</button><button class="ib" data-action="delAcct" data-rid="${esc(a.rid)}" aria-label="Delete account">${icon('trash-2')}</button>`)}).join('')
+   :srow('No accounts yet','Add one to start logging trades.','');
+ }else if(tab==='chart'){
+  const c=chartPrefs();
+  body=srow('Time zone','Used on the time axis and in replay.',`<select class="input" id="setChartTz" aria-label="Chart time zone">${zoneOptions('local')}</select>`)
+   +srow('Candle style','',`<select class="input" id="setChartType" aria-label="Candle style">${[['candles','Candles'],['hollow','Hollow candles'],['bars','OHLC bars'],['heikin','Heikin Ashi'],['line','Line'],['area','Area']].map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select>`)
+   +srow('Price scale','',sseg('logScale',String(!!c.logScale),[['false','Normal'],['true','Log']]))
+   +srow('Magnet','Snap drawings to candle prices.',sseg('magnet',String(!!c.magnet),[['false','Off'],['true','On']]));
+ }else if(tab==='news'){
+  body=srow('Time zone','Times on the News Calendar.',`<select class="input" id="setNewsTz" aria-label="News time zone">${zoneOptions('')}</select>`)
+   +srow('Currencies',NEWS.curs.length?'Only the ones selected are shown.':'All are shown. Select to narrow the list.',`<div class="set-curs">${CURS.map(c=>`<button data-c="${c}" aria-pressed="${NEWS.curs.includes(c)}">${c}</button>`).join('')}</div>`);
+ }else{
+  body=srow('Theme','Applies to the whole app, including the chart.',sseg('theme',document.documentElement.dataset.mode==='light'?'light':'dark',[['dark','Dark'],['light','Light']]));
+ }
+ return `<div class="set"><nav class="set-nav" aria-label="Settings sections">${Object.entries(SETTINGS).map(([k,[ico,l]])=>`<button data-sec="${k}"${k===tab?' aria-current="page"':''}>${icon(ico)}${l}</button>`).join('')}</nav>
+  <section class="set-body"><header><h2>${title}</h2>${action}</header><div class="set-list">${body}</div></section></div>`;
+}
+function bindSettings(){
+ const el=$('.set');if(!el)return;
+ el.querySelectorAll('[data-sec]').forEach(b=>b.onclick=()=>{S.setTab=b.dataset.sec;renderPage()});
+ const pick=(id,value,save)=>{const i=$(id);if(!i)return;i.value=value;i.onchange=()=>{save(i.value);toast('Saved','success')}};
+ pick('#setChartTz',chartPrefs().timeZone||'local',v=>setChartPref('timeZone',v));
+ pick('#setChartType',chartPrefs().chartType||'candles',v=>setChartPref('chartType',v));
+ pick('#setNewsTz',NEWS.tz,v=>{NEWS.tz=v;pref('tc_news_tz',v)});
+ el.querySelectorAll('[data-set] button').forEach(b=>b.onclick=()=>{const k=b.parentElement.dataset.set,v=b.dataset.v;
+  if(k==='theme')setTheme(v);else setChartPref(k,v==='true');renderPage()});
+ el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=b.dataset.c;NEWS.curs=NEWS.curs.includes(c)?NEWS.curs.filter(x=>x!==c):[...NEWS.curs,c];pref('tc_news_curs',NEWS.curs);renderPage()});
+ const save=$('#setNameSave');
+ if(save)save.onclick=async()=>{const name=$('#setName').value.trim();if(!name)return toast('Enter a name','error');
+  busy(save,true);const {error}=await sb.from('user_profiles').upsert({id:S.user.id,display_name:name});busy(save,false);
+  if(error)return toast('Could not save: '+error.message,'error');
+  S.profile={id:S.user.id,display_name:name};renderShell();toast('Saved','success')};
 }
 const comingSoon=(ico,name,text)=>`<div class="card empty" style="padding:84px 20px;overflow:hidden"><div class="orb">${icon(ico)}</div><div class="eyebrow" style="margin-bottom:8px">${name}</div><h2 style="font-size:34px;font-weight:800;margin-bottom:10px">Coming Soon</h2><p class="muted" style="margin:0">${text}</p></div>`;
 /* Red-folder news only. /api/news filters the feed; this page just draws it. */
@@ -1334,14 +1393,19 @@ function syncNewsBar(){
  $('#acctMenu').hidden=true;$('#crumb').textContent='TradingCarta / News Calendar';
  const sel=$('#newsTz');
  if(!sel.options.length){
-  const zones=Intl.supportedValuesOf?Intl.supportedValuesOf('timeZone'):['UTC','Africa/Addis_Ababa','Europe/London','America/New_York','Asia/Tokyo'];
-  const opt=(v,t)=>`<option value="${v}">${t}</option>`,name=z=>z.split('/').pop().replace(/_/g,' ');
-  sel.innerHTML=opt('',name(DEVICE_TZ)+' (mine)')+['UTC','Europe/London','America/New_York','Asia/Tokyo','Australia/Sydney'].map(z=>opt(z,name(z))).join('')+'<optgroup label="All time zones">'+zones.filter(z=>!['UTC','Europe/London','America/New_York','Asia/Tokyo','Australia/Sydney'].includes(z)).map(z=>opt(z,z.replace(/_/g,' '))).join('')+'</optgroup>';
+  sel.innerHTML=zoneOptions('');
   sel.onchange=()=>{NEWS.tz=sel.value;pref('tc_news_tz',NEWS.tz);paintNews()};
  }
  sel.value=NEWS.tz;
- $('#newsFiltLbl').textContent=NEWS.curs.length?'Filter · '+NEWS.curs.length:'Filter';
+ syncNewsCount();
 }
+function zoneOptions(own){
+ const top=['UTC','Europe/London','America/New_York','Asia/Tokyo','Australia/Sydney'];
+ const all=Intl.supportedValuesOf?Intl.supportedValuesOf('timeZone'):['Africa/Addis_Ababa'];
+ const opt=(v,t)=>`<option value="${v}">${t}</option>`,name=z=>z.split('/').pop().replace(/_/g,' ');
+ return opt(own,name(DEVICE_TZ)+' (mine)')+top.map(z=>opt(z,name(z))).join('')+'<optgroup label="All time zones">'+all.filter(z=>!top.includes(z)).map(z=>opt(z,z.replace(/_/g,' '))).join('')+'</optgroup>';
+}
+function syncNewsCount(){const b=$('#newsCount');b.hidden=!NEWS.curs.length;b.textContent=NEWS.curs.length}
 function renderNewsMenu(){
  const m=$('#newsMenu'),row=(c,label,on)=>`<label class="news-opt"><input type="checkbox" value="${c}"${on?' checked':''}>${label}</label>`;
  m.innerHTML='<div class="mh2">Currencies</div>'+row('','All currencies',!NEWS.curs.length)+CURS.map(c=>row(c,c,NEWS.curs.includes(c))).join('');
@@ -1350,7 +1414,7 @@ function renderNewsMenu(){
   NEWS.curs=!c?[]:e.target.checked?[...NEWS.curs,c]:NEWS.curs.filter(x=>x!==c);
   pref('tc_news_curs',NEWS.curs);
   m.querySelectorAll('input').forEach(i=>i.checked=i.value?NEWS.curs.includes(i.value):!NEWS.curs.length);
-  $('#newsFiltLbl').textContent=NEWS.curs.length?'Filter · '+NEWS.curs.length:'Filter';paintNews()};
+  syncNewsCount();paintNews()};
 }
 async function loadNews(force){
  if(NEWS.busy||(!force&&NEWS.events&&Date.now()-NEWS.at<6e5))return;
