@@ -562,14 +562,14 @@ html[data-mode=light] .sym-b{color:hsl(var(--h) 70% 34%)}
 body.on-news :is(#tbAdd,#acctBtn,#crumb){display:none}
 .news-info{margin:0 0 14px;font-size:12.5px;color:var(--mt)}.news-info button{color:var(--ac);font-weight:600}
 .card.news-list{padding:0}
-.news-row{display:grid;grid-template-columns:52px 52px 1fr auto;gap:12px;align-items:center;padding:13px 16px;border-bottom:1px solid var(--bd)}
+.news-row{display:grid;grid-template-columns:62px 52px 1fr auto;gap:12px;align-items:center;padding:13px 16px;border-bottom:1px solid var(--bd)}
 .news-row:last-child{border-bottom:0}.news-row.past{opacity:.5}
-.news-row time{font-weight:700;font-variant-numeric:tabular-nums;color:var(--hd)}
+.news-row time{white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums;color:var(--hd)}
 .news-row .pill{justify-content:center}
 .news-title i{display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--loss);margin-right:8px}
 .news-val{display:flex;gap:18px;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--mt);text-align:right}
 .news-val b{display:block;font-size:13px;letter-spacing:0;color:var(--hd);min-width:52px}
-@media(max-width:620px){.news-row{grid-template-columns:48px 52px 1fr}.news-val{grid-column:3;text-align:left}}
+@media(max-width:620px){.news-row{grid-template-columns:58px 52px 1fr}.news-val{grid-column:3;text-align:left}}
 .set{display:grid;grid-template-columns:200px minmax(0,1fr);gap:40px;max-width:900px;margin:0 auto}
 .set-nav{display:flex;flex-direction:column;gap:2px;align-self:start}
 .set-nav button{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;font-size:13.5px;font-weight:600;color:var(--mt);white-space:nowrap;text-align:left}
@@ -1330,10 +1330,10 @@ const chartPrefs=()=>pref('tc:layout')||{};
 function setChartPref(k,v){dropChart();pref('tc:layout',{...chartPrefs(),[k]:v});savePrefs()}
 /* Settings are saved on the user's profile (auth metadata), so they follow them to
    other devices. This browser keeps a copy for the chart and the News Calendar. */
-const CHART_KEYS=['timeZone','chartType','logScale','magnet'];
+const CHART_KEYS=['timeZone','chartType','logScale','magnet','hour12'];
 let prefsTimer=0,prefsSent='';
 function currentPrefs(){const c=chartPrefs(),chart={};CHART_KEYS.forEach(k=>{if(c[k]!==undefined)chart[k]=c[k]});
- return {chart,newsTz:NEWS.tz,newsCurs:NEWS.curs,theme:document.documentElement.dataset.mode==='light'?'light':'dark'}}
+ return {chart,newsTz:NEWS.tz,newsH12:!!NEWS.h12,newsCurs:NEWS.curs,theme:document.documentElement.dataset.mode==='light'?'light':'dark'}}
 function savePrefs(){
  if(!S.user)return;clearTimeout(prefsTimer);
  prefsTimer=setTimeout(async()=>{const p=currentPrefs(),j=JSON.stringify(p);if(!S.user||j===prefsSent)return;
@@ -1345,7 +1345,7 @@ async function loadPrefs(){
  try{const {data,error}=await sb.auth.getUser();if(error)throw error;p=data.user?.user_metadata?.prefs}catch(e){console.warn('prefs',e);return}
  if(!p){savePrefs();return}
  if(p.chart)pref('tc:layout',{...chartPrefs(),...p.chart});
- NEWS.tz=p.newsTz||'';NEWS.curs=(p.newsCurs||[]).filter(c=>CURS.includes(c));pref('tc_news_tz',NEWS.tz);pref('tc_news_curs',NEWS.curs);
+ NEWS.tz=p.newsTz||'';NEWS.curs=(p.newsCurs||[]).filter(c=>CURS.includes(c));pref('tc_news_tz',NEWS.tz);NEWS.h12=!!p.newsH12;pref('tc_news_h12',NEWS.h12);pref('tc_news_curs',NEWS.curs);
  prefsSent=JSON.stringify(currentPrefs());
  if(p.theme){document.documentElement.dataset.mode=p.theme;lsSet('8j_mode',p.theme);prefsSent=JSON.stringify(currentPrefs())}
 }
@@ -1368,11 +1368,13 @@ function renderSettings(){
  }else if(tab==='chart'){
   const c=chartPrefs();
   body=srow('Time zone','Used on the time axis and in replay.',`<select class="input" id="setChartTz" aria-label="Chart time zone">${zoneOptions('local')}</select>`)
+   +srow('Time format','Time axis, crosshair and clock.',sseg('hour12',String(!!c.hour12),[['false','24-hour'],['true','12-hour']]))
    +srow('Candle style','',`<select class="input" id="setChartType" aria-label="Candle style">${[['candles','Candles'],['hollow','Hollow candles'],['bars','OHLC bars'],['heikin','Heikin Ashi'],['line','Line'],['area','Area']].map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select>`)
    +srow('Price scale','',sseg('logScale',String(!!c.logScale),[['false','Normal'],['true','Log']]))
    +srow('Magnet','Snap drawings to candle prices.',sseg('magnet',String(!!c.magnet),[['false','Off'],['true','On']]));
  }else if(tab==='news'){
   body=srow('Time zone','Times on the News Calendar.',`<select class="input" id="setNewsTz" aria-label="News time zone">${zoneOptions('')}</select>`)
+   +srow('Time format','',sseg('newsH12',String(!!NEWS.h12),[['false','24-hour'],['true','12-hour']]))
    +srow('Currencies',NEWS.curs.length?'Only the ones selected are shown.':'All are shown. Select to narrow the list.',`<div class="set-curs">${CURS.map(c=>`<button data-c="${c}" aria-pressed="${NEWS.curs.includes(c)}">${c}</button>`).join('')}</div>`);
  }else{
   body=srow('Theme','Applies to the whole app, including the chart.',sseg('theme',document.documentElement.dataset.mode==='light'?'light':'dark',[['dark','Dark'],['light','Light']]));
@@ -1388,7 +1390,7 @@ function bindSettings(){
  pick('#setChartType',chartPrefs().chartType||'candles',v=>setChartPref('chartType',v));
  pick('#setNewsTz',NEWS.tz,v=>{NEWS.tz=v;pref('tc_news_tz',v);savePrefs()});
  el.querySelectorAll('[data-set] button').forEach(b=>b.onclick=()=>{const k=b.parentElement.dataset.set,v=b.dataset.v;
-  if(k==='theme')setTheme(v);else setChartPref(k,v==='true');renderPage()});
+  if(k==='theme')setTheme(v);else if(k==='newsH12'){NEWS.h12=v==='true';pref('tc_news_h12',NEWS.h12);savePrefs()}else setChartPref(k,v==='true');renderPage()});
  el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=b.dataset.c;NEWS.curs=NEWS.curs.includes(c)?NEWS.curs.filter(x=>x!==c):[...NEWS.curs,c];pref('tc_news_curs',NEWS.curs);savePrefs();renderPage()});
  const save=$('#setNameSave');
  if(save)save.onclick=async()=>{const name=$('#setName').value.trim();if(!name)return toast('Enter a name','error');
@@ -1402,7 +1404,7 @@ const CURS=['USD','EUR','GBP','JPY','CHF','AUD','NZD','CAD','CNY'];
 const PERIODS={today:'Today',yesterday:'Yesterday',week:'This week',lastweek:'Last week',month:'This month',lastmonth:'Last month'};
 const pref=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
 const DEVICE_TZ=Intl.DateTimeFormat().resolvedOptions().timeZone;
-const NEWS={events:null,since:0,history:false,at:0,busy:false,error:false,tab:'week',curs:(pref('tc_news_curs')||[]).filter(c=>CURS.includes(c)),tz:pref('tc_news_tz')||''};
+const NEWS={events:null,since:0,history:false,at:0,busy:false,error:false,tab:'week',curs:(pref('tc_news_curs')||[]).filter(c=>CURS.includes(c)),tz:pref('tc_news_tz')||'',h12:!!pref('tc_news_h12')};
 const newsZone=()=>{const z=NEWS.tz||DEVICE_TZ;try{new Intl.DateTimeFormat('en',{timeZone:z});return z}catch(e){return DEVICE_TZ}};
 function renderNews(){queueMicrotask(()=>{paintNews();loadNews()});return '<div id="news"></div>'}
 /* This page's header is just the menu button and its name. Time zone and currencies live in Settings. */
@@ -1441,7 +1443,7 @@ function paintNews(){
   list.forEach(e=>{const d=new Date(e.time).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:z});if(!days.has(d))days.set(d,[]);days.get(d).push(e)});
   body=[...days].map(([d,es])=>`<div class="eyebrow news-day">${d}</div><div class="card news-list">${es.map(e=>{
    const mins=Math.round((e.time-now)/6e4),left=e===next?`<span class="pill loss">in ${mins<60?mins+'m':mins<1440?Math.floor(mins/60)+'h '+mins%60+'m':Math.floor(mins/1440)+'d '+Math.floor(mins%1440/60)+'h'}</span>`:'';
-   return `<div class="news-row${e.time<=now?' past':''}"><time>${new Date(e.time).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:z})}</time><span class="pill">${h(e.currency)}</span><div class="news-title"><i aria-label="High impact"></i>${h(e.title)} ${left}</div><div class="news-val"><span>Forecast<b>${h(e.forecast||'–')}</b></span><span>Previous<b>${h(e.previous||'–')}</b></span></div></div>`}).join('')}</div>`).join('');
+   return `<div class="news-row${e.time<=now?' past':''}"><time>${new Date(e.time).toLocaleTimeString(NEWS.h12?'en-US':'en-GB',{hour:NEWS.h12?'numeric':'2-digit',minute:'2-digit',hourCycle:NEWS.h12?'h12':'h23',timeZone:z})}</time><span class="pill">${h(e.currency)}</span><div class="news-title"><i aria-label="High impact"></i>${h(e.title)} ${left}</div><div class="news-val"><span>Forecast<b>${h(e.forecast||'–')}</b></span><span>Previous<b>${h(e.previous||'–')}</b></span></div></div>`}).join('')}</div>`).join('');
   if(!list.length)body=note(missing&&to<since?missing:'No red-folder news.'+(missing?' '+missing:''));
   else if(missing)body+=note(missing);
  }
@@ -1480,8 +1482,10 @@ function renderShell(){
 function syncChart(){
  const on=S.route==='chart',h=$('#chartHost');
  h.hidden=!on;$('#page').hidden=on;document.body.classList.toggle('on-chart',on);
- if(on&&!h.firstChild){const f=document.createElement('iframe');f.src='chart/index.html';f.title='Price chart';f.allow='fullscreen';h.appendChild(f)}
+ if(on&&!h.firstChild){const f=document.createElement('iframe');f.src='chart/index.html';f.title='Price chart';f.allow='fullscreen; clipboard-write; web-share';h.appendChild(f)}
 }
+/* The chart's clock opens its time settings. */
+function openChartSettings(){S.setTab='chart';location.hash='#/settings'}
 function dropChart(){$('#chartHost').replaceChildren();document.body.classList.remove('on-chart')}
 function renderPage(){
  const r=ROUTES[S.route];if(!r)return;
