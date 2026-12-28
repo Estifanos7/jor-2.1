@@ -556,10 +556,12 @@ html[data-mode=light] .sym-b{color:hsl(var(--h) 70% 34%)}
 .news-tabs button[aria-pressed=true]{color:var(--hd);border-bottom-color:var(--ac)}
 .news-note{margin:28px 0;text-align:center;color:var(--mt);font-size:13px}
 .news-day{margin:20px 0 8px}
-#newsTz{font-size:13px;font-weight:600;color:var(--hd);max-width:200px}
-#newsMenu{width:220px}
-.news-opt{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13px}.news-opt:hover{background:var(--hover)}
-@media(max-width:620px){#newsTz{max-width:118px;padding:0 6px}}
+body.on-news .topbar{display:none}
+body.on-news main{padding-top:20px}
+.news-burger{display:none;position:fixed;left:12px;top:12px;z-index:30}
+body.on-news .news-burger{display:inline-flex}
+.news-info{margin:0 0 14px;font-size:12.5px;color:var(--mt)}.news-info button{color:var(--ac);font-weight:600}
+@media(max-width:1000px){#news .news-info{min-height:40px;display:flex;align-items:center;flex-wrap:wrap;gap:0 4px;padding-left:46px}}
 .card.news-list{padding:0}
 .news-row{display:grid;grid-template-columns:52px 52px 1fr auto;gap:12px;align-items:center;padding:13px 16px;border-bottom:1px solid var(--bd)}
 .news-row:last-child{border-bottom:0}.news-row.past{opacity:.5}
@@ -711,17 +713,15 @@ html[data-mode=light] .sym-b{color:hsl(var(--h) 70% 34%)}
   <button class="navbtn" data-action="toggleTheme" id="themeBtn"><span id="themeIco" style="display:flex"><i data-lucide="sun"></i></span><span class="lbl" id="themeLbl">Light mode</span></button>
   <button class="navbtn" data-action="profileMenu" id="profBtn" style="margin-bottom:0"><span class="avatar" id="avatar" style="width:26px;height:26px;font-size:12px;margin-left:-3px">?</span><span class="lbl" id="profName" style="overflow:hidden;text-overflow:ellipsis">Profile</span></button>
  </aside>
+ <button class="ib glass news-burger" data-action="openSide" aria-label="Menu" title="Menu"><i data-lucide="menu"></i></button>
  <header class="topbar glass">
   <button class="ib hamb" data-action="openSide" aria-label="Menu"><i data-lucide="menu"></i></button>
   <div class="ttl"><h1 id="pageTitle">Dashboard</h1><div class="crumb" id="crumb"></div></div>
   <button class="ib" data-action="filters" id="filtBtn" aria-label="Dashboard filters" title="Filters"><i data-lucide="sliders-horizontal"></i><span class="fcount" id="filtCount" hidden>0</span></button>
-  <button class="ib" data-action="newsFilter" id="newsFiltBtn" aria-label="Filter currencies" title="Filter currencies" hidden><i data-lucide="sliders-horizontal"></i><span class="fcount" id="newsCount" hidden></span></button>
-  <select class="acctbtn" id="newsTz" aria-label="Time zone" hidden></select>
   <button class="btn primary sm" data-action="addTrade" id="tbAdd"><i data-lucide="plus"></i><span class="hide-m">Add Trade</span></button>
   <button class="acctbtn" data-action="acctMenu" id="acctBtn"></button>
   <div class="acctmenu" id="acctMenu" hidden></div>
   <div class="filtermenu" id="filterMenu" hidden></div>
-  <div class="acctmenu" id="newsMenu" hidden></div>
  </header>
  <main><div class="page" id="page"></div><div id="chartHost" hidden></div></main>
 </div>
@@ -1329,7 +1329,30 @@ const srow=(label,hint,control)=>`<div class="set-row"><div class="set-l"><b>${l
 const sseg=(name,value,options)=>`<div class="set-seg" data-set="${name}">${options.map(([v,l])=>`<button data-v="${v}" aria-pressed="${v===value}">${l}</button>`).join('')}</div>`;
 /* The chart keeps its choices in this browser, under the same key it reads itself. */
 const chartPrefs=()=>pref('tc:layout')||{};
-function setChartPref(k,v){dropChart();pref('tc:layout',{...chartPrefs(),[k]:v})}
+function setChartPref(k,v){dropChart();pref('tc:layout',{...chartPrefs(),[k]:v});savePrefs()}
+/* Settings are saved on the user's profile (auth metadata), so they follow them to
+   other devices. This browser keeps a copy for the chart and the News Calendar. */
+const CHART_KEYS=['timeZone','chartType','logScale','magnet'];
+let prefsTimer=0,prefsSent='';
+function currentPrefs(){const c=chartPrefs(),chart={};CHART_KEYS.forEach(k=>{if(c[k]!==undefined)chart[k]=c[k]});
+ return {chart,newsTz:NEWS.tz,newsCurs:NEWS.curs,theme:document.documentElement.dataset.mode==='light'?'light':'dark'}}
+function savePrefs(){
+ if(!S.user)return;clearTimeout(prefsTimer);
+ prefsTimer=setTimeout(async()=>{const p=currentPrefs(),j=JSON.stringify(p);if(!S.user||j===prefsSent)return;
+  const {error}=await sb.auth.updateUser({data:{prefs:p}});
+  if(error)toast('Settings saved on this device only: '+error.message,'error');else prefsSent=j},700);
+}
+async function loadPrefs(){
+ let p=null;
+ try{const {data,error}=await sb.auth.getUser();if(error)throw error;p=data.user?.user_metadata?.prefs}catch(e){console.warn('prefs',e);return}
+ if(!p){savePrefs();return}
+ if(p.chart)pref('tc:layout',{...chartPrefs(),...p.chart});
+ NEWS.tz=p.newsTz||'';NEWS.curs=(p.newsCurs||[]).filter(c=>CURS.includes(c));pref('tc_news_tz',NEWS.tz);pref('tc_news_curs',NEWS.curs);
+ prefsSent=JSON.stringify(currentPrefs());
+ if(p.theme){document.documentElement.dataset.mode=p.theme;lsSet('8j_mode',p.theme);prefsSent=JSON.stringify(currentPrefs())}
+}
+/* Choices made on the chart's own toolbar are written by its frame; keep those too. */
+window.addEventListener('storage',e=>{if(e.key==='tc:layout')savePrefs()})
 function renderSettings(){
  if(!SETTINGS[S.setTab])S.setTab=S.accounts.length?'profile':'journal';
  queueMicrotask(bindSettings);
@@ -1365,10 +1388,10 @@ function bindSettings(){
  const pick=(id,value,save)=>{const i=$(id);if(!i)return;i.value=value;i.onchange=()=>{save(i.value);toast('Saved','success')}};
  pick('#setChartTz',chartPrefs().timeZone||'local',v=>setChartPref('timeZone',v));
  pick('#setChartType',chartPrefs().chartType||'candles',v=>setChartPref('chartType',v));
- pick('#setNewsTz',NEWS.tz,v=>{NEWS.tz=v;pref('tc_news_tz',v)});
+ pick('#setNewsTz',NEWS.tz,v=>{NEWS.tz=v;pref('tc_news_tz',v);savePrefs()});
  el.querySelectorAll('[data-set] button').forEach(b=>b.onclick=()=>{const k=b.parentElement.dataset.set,v=b.dataset.v;
   if(k==='theme')setTheme(v);else setChartPref(k,v==='true');renderPage()});
- el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=b.dataset.c;NEWS.curs=NEWS.curs.includes(c)?NEWS.curs.filter(x=>x!==c):[...NEWS.curs,c];pref('tc_news_curs',NEWS.curs);renderPage()});
+ el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=b.dataset.c;NEWS.curs=NEWS.curs.includes(c)?NEWS.curs.filter(x=>x!==c):[...NEWS.curs,c];pref('tc_news_curs',NEWS.curs);savePrefs();renderPage()});
  const save=$('#setNameSave');
  if(save)save.onclick=async()=>{const name=$('#setName').value.trim();if(!name)return toast('Enter a name','error');
   busy(save,true);const {error}=await sb.from('user_profiles').upsert({id:S.user.id,display_name:name});busy(save,false);
@@ -1384,37 +1407,13 @@ const DEVICE_TZ=Intl.DateTimeFormat().resolvedOptions().timeZone;
 const NEWS={events:null,since:0,history:false,at:0,busy:false,error:false,tab:'week',curs:(pref('tc_news_curs')||[]).filter(c=>CURS.includes(c)),tz:pref('tc_news_tz')||''};
 const newsZone=()=>{const z=NEWS.tz||DEVICE_TZ;try{new Intl.DateTimeFormat('en',{timeZone:z});return z}catch(e){return DEVICE_TZ}};
 function renderNews(){queueMicrotask(()=>{paintNews();loadNews()});return '<div id="news"></div>'}
-/* On this page the top bar offers a currency filter and a time zone instead of Add Trade and accounts. */
-function syncNewsBar(){
- const on=S.route==='news';
- $('#newsFiltBtn').hidden=!on;$('#newsTz').hidden=!on;$('#tbAdd').hidden=on;$('#acctBtn').hidden=on;
- $('#newsMenu').hidden=true;
- if(!on)return;
- $('#acctMenu').hidden=true;$('#crumb').textContent='TradingCarta / News Calendar';
- const sel=$('#newsTz');
- if(!sel.options.length){
-  sel.innerHTML=zoneOptions('');
-  sel.onchange=()=>{NEWS.tz=sel.value;pref('tc_news_tz',NEWS.tz);paintNews()};
- }
- sel.value=NEWS.tz;
- syncNewsCount();
-}
+/* Like the chart, this page has no top bar. Time zone and currencies live in Settings. */
+function syncNewsBar(){document.body.classList.toggle('on-news',S.route==='news');if(S.route==='news')$('#acctMenu').hidden=true}
 function zoneOptions(own){
  const top=['UTC','Europe/London','America/New_York','Asia/Tokyo','Australia/Sydney'];
  const all=Intl.supportedValuesOf?Intl.supportedValuesOf('timeZone'):['Africa/Addis_Ababa'];
  const opt=(v,t)=>`<option value="${v}">${t}</option>`,name=z=>z.split('/').pop().replace(/_/g,' ');
  return opt(own,name(DEVICE_TZ)+' (mine)')+top.map(z=>opt(z,name(z))).join('')+'<optgroup label="All time zones">'+all.filter(z=>!top.includes(z)).map(z=>opt(z,z.replace(/_/g,' '))).join('')+'</optgroup>';
-}
-function syncNewsCount(){const b=$('#newsCount');b.hidden=!NEWS.curs.length;b.textContent=NEWS.curs.length}
-function renderNewsMenu(){
- const m=$('#newsMenu'),row=(c,label,on)=>`<label class="news-opt"><input type="checkbox" value="${c}"${on?' checked':''}>${label}</label>`;
- m.innerHTML='<div class="mh2">Currencies</div>'+row('','All currencies',!NEWS.curs.length)+CURS.map(c=>row(c,c,NEWS.curs.includes(c))).join('');
- m.onclick=e=>e.stopPropagation();
- m.onchange=e=>{const c=e.target.value;
-  NEWS.curs=!c?[]:e.target.checked?[...NEWS.curs,c]:NEWS.curs.filter(x=>x!==c);
-  pref('tc_news_curs',NEWS.curs);
-  m.querySelectorAll('input').forEach(i=>i.checked=i.value?NEWS.curs.includes(i.value):!NEWS.curs.length);
-  syncNewsCount();paintNews()};
 }
 async function loadNews(force){
  if(NEWS.busy||(!force&&NEWS.events&&Date.now()-NEWS.at<6e5))return;
@@ -1448,8 +1447,10 @@ function paintNews(){
   if(!list.length)body=note(missing&&to<since?missing:'No red-folder news.'+(missing?' '+missing:''));
   else if(missing)body+=note(missing);
  }
- el.innerHTML=`<div class="news-tabs">${Object.entries(PERIODS).map(([k,l])=>`<button data-tab="${k}" aria-pressed="${k===NEWS.tab}">${l}</button>`).join('')}</div>${body}`;
+ const zoneName=z.split('/').pop().replace(/_/g,' '),info=`Times in ${zoneName}${NEWS.curs.length?' · '+NEWS.curs.join(', ')+' only':''}`;
+ el.innerHTML=`<p class="news-info">${info} · <button id="newsEdit">Change</button></p><div class="news-tabs">${Object.entries(PERIODS).map(([k,l])=>`<button data-tab="${k}" aria-pressed="${k===NEWS.tab}">${l}</button>`).join('')}</div>${body}`;
  el.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{NEWS.tab=b.dataset.tab;paintNews()});
+ $('#newsEdit').onclick=()=>{S.setTab='news';location.hash='#/settings'};
  const re=$('#newsRetry');if(re)re.onclick=()=>loadNews(true);
 }
 function renderPlaybook(){return comingSoon('target','Playbook','Your trading playbook is on its way.')}
@@ -1533,7 +1534,7 @@ function showProfileMenu(){
  <button class="navbtn" data-action="changePw">${icon('key-round')}Change password</button><button class="navbtn" data-action="signOut" style="color:var(--loss-t);margin-bottom:0">${icon('log-out')}Sign out</button>`;
  m.hidden=false;$('#side').classList.add('pinned');icons();
 }
-function setTheme(mode){document.documentElement.dataset.mode=mode;lsSet('8j_mode',mode);
+function setTheme(mode){document.documentElement.dataset.mode=mode;lsSet('8j_mode',mode);savePrefs();
  const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.content=mode==='light'?'#f9fafb':'#0e0e10';
  if(curView==='app')renderShell();
  if(S.route==='dashboard'&&curView==='app')$$('[data-chart="equity"]').forEach(drawEquity)}
@@ -1644,7 +1645,7 @@ async function doRecovery(form){
 /* ====================== SESSION ====================== */
 async function bootstrap(user){
  S.user=user;S.lastRoute=null;
- await loadProfile();await loadData();
+ await loadProfile();await loadData();await loadPrefs();
  S.sel=lsGet(K('8j_sel'),'all');if(S.sel!=='all'&&!acctById(S.sel))S.sel='all';
  S.dCal=null;S.jCal=null;S.filters={month:'',session:'',confluence:'',setup:''};
  if(S.loadError)toast('Could not load your data: '+S.loadError,'error');
@@ -1681,7 +1682,6 @@ const A={
  profileMenu:()=>{$('#profileMenu').hidden?showProfileMenu():hideProfileMenu()},
  changePw:openChangePw,signOut,
  acctMenu:()=>{const m=$('#acctMenu');if(m.hidden){renderAcctMenu();m.hidden=false}else m.hidden=true},
- newsFilter:()=>{const m=$('#newsMenu');if(m.hidden){renderNewsMenu();m.hidden=false}else m.hidden=true},
  filters:()=>{const m=$('#filterMenu');if(m.hidden){m.innerHTML=filterMenuHtml();icons();m.hidden=false;syncFilterBtn()}else m.hidden=true},
  selAcct:el=>selectAccount(el.dataset.id),
  editAcct:el=>{$('#acctMenu').hidden=true;openAccountForm(S.accounts.find(a=>a.rid===el.dataset.rid))},
@@ -1711,7 +1711,6 @@ document.addEventListener('click',e=>{
  }
  if(!e.target.closest('#acctMenu,#acctBtn'))$('#acctMenu').hidden=true;
  if(!e.target.closest('#filterMenu,#filtBtn'))$('#filterMenu').hidden=true;
- if(!e.target.closest('#newsMenu,#newsFiltBtn'))$('#newsMenu').hidden=true;
  if(!e.target.closest('#profileMenu,#profBtn'))hideProfileMenu();
  const o=e.target.closest('#tradeForm .opt');
  if(o){const p=o.parentElement;if(p.dataset.seg){const was=o.classList.contains('on');$$('.opt',p).forEach(x=>x.classList.remove('on'));if(!was)o.classList.add('on')}else o.classList.toggle('on')}
@@ -1745,7 +1744,6 @@ document.addEventListener('keydown',e=>{
  if(!$('#profileMenu').hidden){hideProfileMenu();return}
  if(!$('#acctMenu').hidden){$('#acctMenu').hidden=true;return}
  if(!$('#filterMenu').hidden){$('#filterMenu').hidden=true;return}
- if(!$('#newsMenu').hidden){$('#newsMenu').hidden=true;return}
  if($('#side').classList.contains('open'))closeSide();
 });
 window.addEventListener('scroll',()=>{$('#lnav').classList.toggle('scrolled',window.scrollY>8)},{passive:true});
