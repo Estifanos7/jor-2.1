@@ -556,15 +556,11 @@ html[data-mode=light] .sym-b{color:hsl(var(--h) 70% 34%)}
 .news-tabs button[aria-pressed=true]{color:var(--hd);border-bottom-color:var(--ac)}
 .news-note{margin:28px 0;text-align:center;color:var(--mt);font-size:13px}
 .news-day{margin:20px 0 8px}
-body.on-news .topbar{display:none}
-body.on-news main{padding-top:20px}
-.news-burger{display:none;position:fixed;left:8px;top:8px;z-index:30}
 /* the menu button sits where the chart has it, on every page */
-.ib.hamb,.ib.news-burger{width:38px;height:32px}.hamb svg,.news-burger svg{width:18px;height:18px}
-@media(max-width:639px){.topbar{height:45px}.news-burger{top:6px}}
-body.on-news .news-burger{display:inline-flex}
+.ib.hamb{width:38px;height:32px}.hamb svg{width:18px;height:18px}
+@media(max-width:639px){.topbar{height:45px}}
+body.on-news :is(#tbAdd,#acctBtn,#crumb){display:none}
 .news-info{margin:0 0 14px;font-size:12.5px;color:var(--mt)}.news-info button{color:var(--ac);font-weight:600}
-@media(max-width:1000px){#news .news-info{min-height:40px;display:flex;align-items:center;flex-wrap:wrap;gap:0 4px;padding-left:46px}}
 .card.news-list{padding:0}
 .news-row{display:grid;grid-template-columns:52px 52px 1fr auto;gap:12px;align-items:center;padding:13px 16px;border-bottom:1px solid var(--bd)}
 .news-row:last-child{border-bottom:0}.news-row.past{opacity:.5}
@@ -716,7 +712,6 @@ body.on-news .news-burger{display:inline-flex}
   <button class="navbtn" data-action="toggleTheme" id="themeBtn"><span id="themeIco" style="display:flex"><i data-lucide="sun"></i></span><span class="lbl" id="themeLbl">Light mode</span></button>
   <button class="navbtn" data-action="profileMenu" id="profBtn" style="margin-bottom:0"><span class="avatar" id="avatar" style="width:26px;height:26px;font-size:12px;margin-left:-3px">?</span><span class="lbl" id="profName" style="overflow:hidden;text-overflow:ellipsis">Profile</span></button>
  </aside>
- <button class="ib news-burger" data-action="openSide" aria-label="Menu" title="Menu"><i data-lucide="menu"></i></button>
  <header class="topbar glass">
   <button class="ib hamb" data-action="openSide" aria-label="Menu"><i data-lucide="menu"></i></button>
   <div class="ttl"><h1 id="pageTitle">Dashboard</h1><div class="crumb" id="crumb"></div></div>
@@ -1410,7 +1405,7 @@ const DEVICE_TZ=Intl.DateTimeFormat().resolvedOptions().timeZone;
 const NEWS={events:null,since:0,history:false,at:0,busy:false,error:false,tab:'week',curs:(pref('tc_news_curs')||[]).filter(c=>CURS.includes(c)),tz:pref('tc_news_tz')||''};
 const newsZone=()=>{const z=NEWS.tz||DEVICE_TZ;try{new Intl.DateTimeFormat('en',{timeZone:z});return z}catch(e){return DEVICE_TZ}};
 function renderNews(){queueMicrotask(()=>{paintNews();loadNews()});return '<div id="news"></div>'}
-/* Like the chart, this page has no top bar. Time zone and currencies live in Settings. */
+/* This page's header is just the menu button and its name. Time zone and currencies live in Settings. */
 function syncNewsBar(){document.body.classList.toggle('on-news',S.route==='news');if(S.route==='news')$('#acctMenu').hidden=true}
 function zoneOptions(own){
  const top=['UTC','Europe/London','America/New_York','Asia/Tokyo','Australia/Sydney'];
