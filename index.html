@@ -551,9 +551,15 @@ html[data-mode=light] .sym-b{color:hsl(var(--h) 70% 34%)}
 .logo b,.ov .mark{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%2300a8ef%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%239b4df5%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22url%28%23g%29%22/%3E%3Cpath%20d%3D%22M12%2046l13-15%2010%209%2016-21%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2251%22%20cy%3D%2219%22%20r%3D%226%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E") center/100% no-repeat}
 .ov .mark{border:0;box-shadow:0 0 0 2px rgba(255,255,255,.5)}
 #news{max-width:860px;margin:0 auto}
-.news-head h2{font-size:24px;font-weight:800}
-.news-filter{margin:16px 0 6px}
+.news-tabs{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--bd)}
+.news-tabs button{padding:6px 0 10px;white-space:nowrap;font-size:13px;font-weight:600;color:var(--mt);border-bottom:2px solid transparent;margin-bottom:-1px}
+.news-tabs button[aria-pressed=true]{color:var(--hd);border-bottom-color:var(--ac)}
+.news-note{margin:28px 0;text-align:center;color:var(--mt);font-size:13px}
 .news-day{margin:20px 0 8px}
+#newsTz{font-size:13px;font-weight:600;color:var(--hd);max-width:200px}
+#newsMenu{width:220px}
+.news-opt{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13px}.news-opt:hover{background:var(--hover)}
+@media(max-width:620px){#newsTz{max-width:118px;padding:0 6px}#newsFiltLbl{display:none}}
 .card.news-list{padding:0}
 .news-row{display:grid;grid-template-columns:52px 52px 1fr auto;gap:12px;align-items:center;padding:13px 16px;border-bottom:1px solid var(--bd)}
 .news-row:last-child{border-bottom:0}.news-row.past{opacity:.5}
@@ -690,10 +696,13 @@ html[data-mode=light] .sym-b{color:hsl(var(--h) 70% 34%)}
   <button class="ib hamb" data-action="openSide" aria-label="Menu"><i data-lucide="menu"></i></button>
   <div class="ttl"><h1 id="pageTitle">Dashboard</h1><div class="crumb" id="crumb"></div></div>
   <button class="ib" data-action="filters" id="filtBtn" aria-label="Dashboard filters" title="Filters"><i data-lucide="sliders-horizontal"></i><span class="fcount" id="filtCount" hidden>0</span></button>
+  <button class="btn sm" data-action="newsFilter" id="newsFiltBtn" aria-label="Filter currencies" hidden><i data-lucide="sliders-horizontal"></i><span id="newsFiltLbl">Filter</span></button>
+  <select class="acctbtn" id="newsTz" aria-label="Time zone" hidden></select>
   <button class="btn primary sm" data-action="addTrade" id="tbAdd"><i data-lucide="plus"></i><span class="hide-m">Add Trade</span></button>
   <button class="acctbtn" data-action="acctMenu" id="acctBtn"></button>
   <div class="acctmenu" id="acctMenu" hidden></div>
   <div class="filtermenu" id="filterMenu" hidden></div>
+  <div class="acctmenu" id="newsMenu" hidden></div>
  </header>
  <main><div class="page" id="page"></div><div id="chartHost" hidden></div></main>
 </div>
@@ -1309,31 +1318,74 @@ function renderSettings(){
 }
 const comingSoon=(ico,name,text)=>`<div class="card empty" style="padding:84px 20px;overflow:hidden"><div class="orb">${icon(ico)}</div><div class="eyebrow" style="margin-bottom:8px">${name}</div><h2 style="font-size:34px;font-weight:800;margin-bottom:10px">Coming Soon</h2><p class="muted" style="margin:0">${text}</p></div>`;
 /* Red-folder news only. /api/news filters the feed; this page just draws it. */
-const NEWS={events:null,at:0,busy:false,error:false,cur:'All'};
+const CURS=['USD','EUR','GBP','JPY','CHF','AUD','NZD','CAD','CNY'];
+const PERIODS={today:'Today',yesterday:'Yesterday',week:'This week',lastweek:'Last week',month:'This month',lastmonth:'Last month'};
+const pref=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+const DEVICE_TZ=Intl.DateTimeFormat().resolvedOptions().timeZone;
+const NEWS={events:null,since:0,history:false,at:0,busy:false,error:false,tab:'week',curs:(pref('tc_news_curs')||[]).filter(c=>CURS.includes(c)),tz:pref('tc_news_tz')||''};
+const newsZone=()=>{const z=NEWS.tz||DEVICE_TZ;try{new Intl.DateTimeFormat('en',{timeZone:z});return z}catch(e){return DEVICE_TZ}};
 function renderNews(){queueMicrotask(()=>{paintNews();loadNews()});return '<div id="news"></div>'}
+/* On this page the top bar offers a currency filter and a time zone instead of Add Trade and accounts. */
+function syncNewsBar(){
+ const on=S.route==='news';
+ $('#newsFiltBtn').hidden=!on;$('#newsTz').hidden=!on;$('#tbAdd').hidden=on;$('#acctBtn').hidden=on;
+ $('#newsMenu').hidden=true;
+ if(!on)return;
+ $('#acctMenu').hidden=true;$('#crumb').textContent='TradingCarta / News Calendar';
+ const sel=$('#newsTz');
+ if(!sel.options.length){
+  const zones=Intl.supportedValuesOf?Intl.supportedValuesOf('timeZone'):['UTC','Africa/Addis_Ababa','Europe/London','America/New_York','Asia/Tokyo'];
+  const opt=(v,t)=>`<option value="${v}">${t}</option>`,name=z=>z.split('/').pop().replace(/_/g,' ');
+  sel.innerHTML=opt('',name(DEVICE_TZ)+' (mine)')+['UTC','Europe/London','America/New_York','Asia/Tokyo','Australia/Sydney'].map(z=>opt(z,name(z))).join('')+'<optgroup label="All time zones">'+zones.filter(z=>!['UTC','Europe/London','America/New_York','Asia/Tokyo','Australia/Sydney'].includes(z)).map(z=>opt(z,z.replace(/_/g,' '))).join('')+'</optgroup>';
+  sel.onchange=()=>{NEWS.tz=sel.value;pref('tc_news_tz',NEWS.tz);paintNews()};
+ }
+ sel.value=NEWS.tz;
+ $('#newsFiltLbl').textContent=NEWS.curs.length?'Filter · '+NEWS.curs.length:'Filter';
+}
+function renderNewsMenu(){
+ const m=$('#newsMenu'),row=(c,label,on)=>`<label class="news-opt"><input type="checkbox" value="${c}"${on?' checked':''}>${label}</label>`;
+ m.innerHTML='<div class="mh2">Currencies</div>'+row('','All currencies',!NEWS.curs.length)+CURS.map(c=>row(c,c,NEWS.curs.includes(c))).join('');
+ m.onclick=e=>e.stopPropagation();
+ m.onchange=e=>{const c=e.target.value;
+  NEWS.curs=!c?[]:e.target.checked?[...NEWS.curs,c]:NEWS.curs.filter(x=>x!==c);
+  pref('tc_news_curs',NEWS.curs);
+  m.querySelectorAll('input').forEach(i=>i.checked=i.value?NEWS.curs.includes(i.value):!NEWS.curs.length);
+  $('#newsFiltLbl').textContent=NEWS.curs.length?'Filter · '+NEWS.curs.length:'Filter';paintNews()};
+}
 async function loadNews(force){
  if(NEWS.busy||(!force&&NEWS.events&&Date.now()-NEWS.at<6e5))return;
  NEWS.busy=true;NEWS.error=false;paintNews();
- try{const r=await fetch('api/news');if(!r.ok)throw 0;NEWS.events=(await r.json()).events;NEWS.at=Date.now()}catch(e){NEWS.error=true}
+ try{const r=await fetch('api/news');if(!r.ok)throw 0;const d=await r.json();NEWS.events=d.events;NEWS.since=d.since;NEWS.history=d.history;NEWS.at=Date.now()}catch(e){NEWS.error=true}
  NEWS.busy=false;paintNews()}
+/* Dates are compared as YYYY-MM-DD in the chosen zone. Weeks start on Sunday. */
+const dayKey=(t,z)=>new Intl.DateTimeFormat('en-CA',{timeZone:z,year:'numeric',month:'2-digit',day:'2-digit'}).format(t);
+const addDays=(k,n)=>new Date(Date.parse(k)+n*864e5).toISOString().slice(0,10);
+function periodRange(tab,today){
+ const week=addDays(today,-new Date(today).getUTCDay()),month=today.slice(0,8)+'01';
+ const nextMonth=addDays(month,32).slice(0,8)+'01',prevMonth=addDays(month,-1).slice(0,8)+'01';
+ return {today:[today,today],yesterday:[addDays(today,-1),addDays(today,-1)],week:[week,addDays(week,6)],lastweek:[addDays(week,-7),addDays(week,-1)],month:[month,addDays(nextMonth,-1)],lastmonth:[prevMonth,addDays(month,-1)]}[tab];
+}
 function paintNews(){
  const el=$('#news');if(!el)return;
  const h=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- const all=NEWS.events,now=Date.now(),list=(all||[]).filter(e=>NEWS.cur==='All'||e.currency===NEWS.cur),next=list.find(e=>e.time>now);
- const msg=(title,text,btn)=>`<div class="card empty"><h3>${title}</h3><p class="muted">${text}</p>${btn||''}</div>`;
+ const z=newsZone(),now=Date.now(),[from,to]=periodRange(NEWS.tab,dayKey(now,z));
+ const match=(NEWS.events||[]).filter(e=>!NEWS.curs.length||NEWS.curs.includes(e.currency));
+ const list=match.filter(e=>{const k=dayKey(e.time,z);return k>=from&&k<=to}),next=match.find(e=>e.time>now);
+ const note=t=>`<p class="news-note">${t}</p>`;
  let body;
- if(!all)body=NEWS.error?msg('News could not load','Check your connection and try again.','<button class="btn sm" id="newsRetry" style="margin-top:14px">Try again</button>'):msg('Loading news…','');
- else if(!list.length)body=msg('No red-folder news','Nothing high-impact'+(NEWS.cur==='All'?'':' for '+NEWS.cur)+' this week.');
+ if(!NEWS.events)body=NEWS.error?note('News could not load. <button class="linkbtn" id="newsRetry">Try again</button>'):note('Loading…');
  else{
+  const since=dayKey(NEWS.since,z),missing=from<since?(NEWS.history?`Saved news starts on ${new Date(since).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}.`:'Past weeks are not being saved yet.'):'';
   const days=new Map();
-  list.forEach(e=>{const d=new Date(e.time).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});if(!days.has(d))days.set(d,[]);days.get(d).push(e)});
+  list.forEach(e=>{const d=new Date(e.time).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:z});if(!days.has(d))days.set(d,[]);days.get(d).push(e)});
   body=[...days].map(([d,es])=>`<div class="eyebrow news-day">${d}</div><div class="card news-list">${es.map(e=>{
    const mins=Math.round((e.time-now)/6e4),left=e===next?`<span class="pill loss">in ${mins<60?mins+'m':mins<1440?Math.floor(mins/60)+'h '+mins%60+'m':Math.floor(mins/1440)+'d '+Math.floor(mins%1440/60)+'h'}</span>`:'';
-   return `<div class="news-row${e.time<=now?' past':''}"><time>${new Date(e.time).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</time><span class="pill">${h(e.currency)}</span><div class="news-title"><i aria-label="High impact"></i>${h(e.title)} ${left}</div><div class="news-val"><span>Forecast<b>${h(e.forecast||'–')}</b></span><span>Previous<b>${h(e.previous||'–')}</b></span></div></div>`}).join('')}</div>`).join('');
+   return `<div class="news-row${e.time<=now?' past':''}"><time>${new Date(e.time).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:z})}</time><span class="pill">${h(e.currency)}</span><div class="news-title"><i aria-label="High impact"></i>${h(e.title)} ${left}</div><div class="news-val"><span>Forecast<b>${h(e.forecast||'–')}</b></span><span>Previous<b>${h(e.previous||'–')}</b></span></div></div>`}).join('')}</div>`).join('');
+  if(!list.length)body=note(missing&&to<since?missing:'No red-folder news.'+(missing?' '+missing:''));
+  else if(missing)body+=note(missing);
  }
- const curs=['All','USD','EUR','GBP','JPY','CHF','AUD','NZD','CAD','CNY'];
- el.innerHTML=`<div class="news-head"><h2>Red-folder news</h2><p class="muted small">High-impact events this week, in your device's time.</p></div><div class="seg news-filter">${curs.map(c=>`<button class="btn sm${c===NEWS.cur?' primary':''}" data-cur="${c}" aria-pressed="${c===NEWS.cur}">${c}</button>`).join('')}</div>${body}`;
- el.querySelectorAll('[data-cur]').forEach(b=>b.onclick=()=>{NEWS.cur=b.dataset.cur;paintNews()});
+ el.innerHTML=`<div class="news-tabs">${Object.entries(PERIODS).map(([k,l])=>`<button data-tab="${k}" aria-pressed="${k===NEWS.tab}">${l}</button>`).join('')}</div>${body}`;
+ el.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{NEWS.tab=b.dataset.tab;paintNews()});
  const re=$('#newsRetry');if(re)re.onclick=()=>loadNews(true);
 }
 function renderPlaybook(){return comingSoon('target','Playbook','Your trading playbook is on its way.')}
@@ -1351,6 +1403,7 @@ function renderShell(){
  $('#crumb').innerHTML=`TradingCarta / ${esc(r.title)} / ${S.sel==='all'?'All accounts':esc(acctById(S.sel)?.name||'')}`;
  renderNav();renderAcctBtn();
  $('#filtBtn').hidden=S.route!=='dashboard';
+ syncNewsBar();
  const nm=S.profile?.display_name||S.user?.email||'Trader';
  $('#avatar').textContent=(nm.trim()[0]||'?').toUpperCase();$('#profName').textContent=nm;
  const light=document.documentElement.dataset.mode==='light';
@@ -1564,6 +1617,7 @@ const A={
  profileMenu:()=>{$('#profileMenu').hidden?showProfileMenu():hideProfileMenu()},
  changePw:openChangePw,signOut,
  acctMenu:()=>{const m=$('#acctMenu');if(m.hidden){renderAcctMenu();m.hidden=false}else m.hidden=true},
+ newsFilter:()=>{const m=$('#newsMenu');if(m.hidden){renderNewsMenu();m.hidden=false}else m.hidden=true},
  filters:()=>{const m=$('#filterMenu');if(m.hidden){m.innerHTML=filterMenuHtml();icons();m.hidden=false;syncFilterBtn()}else m.hidden=true},
  selAcct:el=>selectAccount(el.dataset.id),
  editAcct:el=>{$('#acctMenu').hidden=true;openAccountForm(S.accounts.find(a=>a.rid===el.dataset.rid))},
@@ -1593,6 +1647,7 @@ document.addEventListener('click',e=>{
  }
  if(!e.target.closest('#acctMenu,#acctBtn'))$('#acctMenu').hidden=true;
  if(!e.target.closest('#filterMenu,#filtBtn'))$('#filterMenu').hidden=true;
+ if(!e.target.closest('#newsMenu,#newsFiltBtn'))$('#newsMenu').hidden=true;
  if(!e.target.closest('#profileMenu,#profBtn'))hideProfileMenu();
  const o=e.target.closest('#tradeForm .opt');
  if(o){const p=o.parentElement;if(p.dataset.seg){const was=o.classList.contains('on');$$('.opt',p).forEach(x=>x.classList.remove('on'));if(!was)o.classList.add('on')}else o.classList.toggle('on')}
@@ -1626,6 +1681,7 @@ document.addEventListener('keydown',e=>{
  if(!$('#profileMenu').hidden){hideProfileMenu();return}
  if(!$('#acctMenu').hidden){$('#acctMenu').hidden=true;return}
  if(!$('#filterMenu').hidden){$('#filterMenu').hidden=true;return}
+ if(!$('#newsMenu').hidden){$('#newsMenu').hidden=true;return}
  if($('#side').classList.contains('open'))closeSide();
 });
 window.addEventListener('scroll',()=>{$('#lnav').classList.toggle('scrolled',window.scrollY>8)},{passive:true});
