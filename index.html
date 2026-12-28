@@ -1164,7 +1164,7 @@ let F={images:[],rid:null};
 function openTradeForm(t,prefill={}){
  if(!S.accounts.length){toast('Create an account first','info');openAccountForm();return}
  const isEdit=!!t;F={images:[],rid:t?t.rid:null};
- const pairs=[...PAIRS];if(t&&t.pair&&!pairs.includes(t.pair))pairs.push(t.pair);
+ const pairs=[...PAIRS],given=t?t.pair:prefill.pair;if(given&&!pairs.includes(given))pairs.push(given);
  const opts=arr=>arr.map(v=>`<button type="button" class="opt" data-val="${esc(v)}">${esc(v)}</button>`).join('');
  const el=openModal(`<form id="tradeForm" novalidate>
   <div class="mh"><div class="mh-t"><span class="chip">${icon(isEdit?'pencil':'plus')}</span><div><h3>${isEdit?'Edit trade':'Add trade'}</h3><div class="muted small">${isEdit?'Update the details of this trade':'Log a new trade to your journal'}</div></div></div><button type="button" class="ib" data-action="closeModal" aria-label="Close">${icon('x')}</button></div>
@@ -1198,7 +1198,7 @@ function openTradeForm(t,prefill={}){
  const form=$('#tradeForm',el);
  const defAcct=S.sel!=='all'?S.sel:(lsGet(K('8j_lastacct'),'')||(S.accounts[0]?.id));
  const base=t?{date:t.date,pair:t.pair,accountId:t.accountId,pnl:t.pnl,direction:t.direction,session:t.session,rr:t.rr,setup:t.setup,confluence:t.confluence,trend:t.trend,emotion:t.emotion,images:t.images,notes:t.notes}
-  :{date:prefill.date||todayStr(),pair:'',accountId:acctById(defAcct)?.id||'',pnl:'',direction:'',session:'',rr:'',setup:'',confluence:[],trend:[],emotion:'',images:[],notes:''};
+  :{date:prefill.date||todayStr(),pair:prefill.pair||'',accountId:acctById(defAcct)?.id||'',pnl:'',direction:'',session:'',rr:'',setup:'',confluence:[],trend:[],emotion:'',images:prefill.images||[],notes:''};
  form._base=base;fillTradeForm(form,base);
 }
 function fillTradeForm(form,d){
@@ -1228,6 +1228,8 @@ function compressImage(file){
   fr.readAsDataURL(file);
  });
 }
+/* The chart's snapshot menu: a new trade with the picture already attached. */
+async function addChartSnapshot(file,pair){openTradeForm(null,{pair,images:[await compressImage(file)]})}
 async function addFiles(files){
  const nt=$('#tf-notice');
  for(const f of files){
