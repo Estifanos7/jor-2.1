@@ -559,7 +559,7 @@ html[data-mode=light] .sym-b{color:hsl(var(--h) 70% 34%)}
 /* the menu button sits where the chart has it, on every page */
 .ib.hamb{width:38px;height:32px}.hamb svg{width:18px;height:18px}
 @media(max-width:639px){.topbar{height:45px}}
-body.on-news :is(#tbAdd,#acctBtn,#crumb){display:none}
+body.plain-bar :is(#tbAdd,#acctBtn,#crumb){display:none}
 .news-info{margin:0 0 14px;font-size:12.5px;color:var(--mt)}.news-info button{color:var(--ac);font-weight:600}
 .card.news-list{padding:0}
 .news-row{display:grid;grid-template-columns:62px 52px 1fr auto;gap:12px;align-items:center;padding:13px 16px;border-bottom:1px solid var(--bd)}
@@ -1408,7 +1408,8 @@ const NEWS={events:null,since:0,history:false,at:0,busy:false,error:false,tab:'w
 const newsZone=()=>{const z=NEWS.tz||DEVICE_TZ;try{new Intl.DateTimeFormat('en',{timeZone:z});return z}catch(e){return DEVICE_TZ}};
 function renderNews(){queueMicrotask(()=>{paintNews();loadNews()});return '<div id="news"></div>'}
 /* This page's header is just the menu button and its name. Time zone and currencies live in Settings. */
-function syncNewsBar(){document.body.classList.toggle('on-news',S.route==='news');if(S.route==='news')$('#acctMenu').hidden=true}
+/* Only the dashboard and journal work with trades and accounts; elsewhere the bar is just the menu and the page name. */
+function syncTopbar(){const plain=!['dashboard','journal'].includes(S.route);document.body.classList.toggle('plain-bar',plain);if(plain)$('#acctMenu').hidden=true}
 function zoneOptions(own){
  const top=['UTC','Europe/London','America/New_York','Asia/Tokyo','Australia/Sydney'];
  const all=Intl.supportedValuesOf?Intl.supportedValuesOf('timeZone'):['Africa/Addis_Ababa'];
@@ -1468,7 +1469,7 @@ function renderShell(){
  $('#crumb').innerHTML=`TradingCarta / ${esc(r.title)} / ${S.sel==='all'?'All accounts':esc(acctById(S.sel)?.name||'')}`;
  renderNav();renderAcctBtn();
  $('#filtBtn').hidden=S.route!=='dashboard';
- syncNewsBar();
+ syncTopbar();
  const nm=S.profile?.display_name||S.user?.email||'Trader';
  $('#avatar').textContent=(nm.trim()[0]||'?').toUpperCase();$('#profName').textContent=nm;
  const light=document.documentElement.dataset.mode==='light';
