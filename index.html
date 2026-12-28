@@ -550,6 +550,9 @@ html[data-mode=light] .sym-b{color:hsl(var(--h) 70% 34%)}
 #landing .feat h3{margin-top:0}
 .logo b,.ov .mark{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%2300a8ef%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%239b4df5%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22url%28%23g%29%22/%3E%3Cpath%20d%3D%22M12%2046l13-15%2010%209%2016-21%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2251%22%20cy%3D%2219%22%20r%3D%226%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E") center/100% no-repeat}
 .ov .mark{border:0;box-shadow:0 0 0 2px rgba(255,255,255,.5)}
+.card.news{padding:0;overflow:hidden;height:calc(100vh - 170px);height:calc(100dvh - 170px);min-height:420px}
+.card.news iframe{display:block;width:100%;height:100%;border:0}
+.news-by{margin-top:10px;font-size:12px;text-align:center;color:var(--mt)}.news-by a{text-decoration:underline}
 </style>
 </head>
 <body>
@@ -708,6 +711,7 @@ const ROUTES={
  journal:{title:'Journal',icon:'book-open',render:()=>renderJournal()},
  chart:{title:'Chart',icon:'chart-candlestick',render:()=>''},
  playbook:{title:'Playbook',icon:'target',render:()=>renderPlaybook()},
+ news:{title:'News Calendar',icon:'newspaper',render:()=>renderNews()},
  community:{title:'Community',icon:'users',render:()=>comingSoon('users','Community','A place to meet and learn from other traders is on its way.')},
  learn:{title:'Learn Forex',icon:'graduation-cap',render:()=>comingSoon('graduation-cap','Learn Forex','Forex lessons are on their way.')},
  settings:{title:'Settings',icon:'settings',render:()=>renderSettings()}
@@ -1294,6 +1298,11 @@ function renderSettings(){
  :`<div class="card empty"><div class="ic">${icon('wallet')}</div><h3>No accounts yet</h3><p class="muted" style="margin:0 0 18px">Add one to start logging trades.</p><button class="btn primary" data-action="addAcct">${icon('plus')}Add account</button></div>`}`;
 }
 const comingSoon=(ico,name,text)=>`<div class="card empty" style="padding:84px 20px;overflow:hidden"><div class="orb">${icon(ico)}</div><div class="eyebrow" style="margin-bottom:8px">${name}</div><h2 style="font-size:34px;font-weight:800;margin-bottom:10px">Coming Soon</h2><p class="muted" style="margin:0">${text}</p></div>`;
+/* TradingView's free economic calendar. It is loaded from their own site in a
+   frame, so none of their code can reach the journal or its login. */
+function renderNews(){
+ const cfg={colorTheme:document.documentElement.dataset.mode==='light'?'light':'dark',isTransparent:false,width:'100%',height:'100%',locale:'en',importanceFilter:'-1,0,1',countryFilter:'us,eu,de,fr,gb,jp,au,nz,ca,ch,cn'};
+ return `<div class="card news"><iframe title="Economic news calendar" src="https://www.tradingview-widget.com/embed-widget/events/?locale=en#${encodeURIComponent(JSON.stringify(cfg))}"></iframe></div><p class="news-by">Economic calendar by <a href="https://www.tradingview.com/economic-calendar/" target="_blank" rel="noopener">TradingView</a></p>`}
 function renderPlaybook(){return comingSoon('target','Playbook','Your trading playbook is on its way.')}
 
 /* calculator removed */
@@ -1377,6 +1386,7 @@ function showProfileMenu(){
 function setTheme(mode){document.documentElement.dataset.mode=mode;lsSet('8j_mode',mode);
  const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.content=mode==='light'?'#f9fafb':'#0e0e10';
  if(curView==='app')renderShell();
+ if(S.route==='news'&&curView==='app')renderPage();
  if(S.route==='dashboard'&&curView==='app')$$('[data-chart="equity"]').forEach(drawEquity)}
 function toggleTheme(){setTheme(document.documentElement.dataset.mode==='light'?'dark':'light');
  const li=$('#landing [data-action=toggleTheme]');if(li){li.innerHTML=icon(document.documentElement.dataset.mode==='light'?'moon':'sun');icons()}}
