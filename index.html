@@ -562,6 +562,7 @@ html[data-mode=light] .sym-b{color:hsl(var(--h) 70% 34%)}
 body.plain-bar :is(#tbAdd,#acctBtn,#crumb){display:none}
 .news-info{margin:0 0 14px;font-size:12.5px;color:var(--mt)}.news-info button{color:var(--ac);font-weight:600}
 .card.news-list{padding:0}
+.save-state{margin-left:auto;margin-right:10px;font-size:12px;color:var(--mt)}
 .news-row{display:grid;grid-template-columns:62px 52px 1fr auto;gap:12px;align-items:center;padding:13px 16px;border-bottom:1px solid var(--bd)}
 .news-row:last-child{border-bottom:0}.news-row.past{opacity:.5}
 .news-row time{white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums;color:var(--hd)}
@@ -1329,28 +1330,77 @@ const srow=(label,hint,control)=>`<div class="set-row"><div class="set-l"><b>${l
 const sseg=(name,value,options)=>`<div class="set-seg" data-set="${name}">${options.map(([v,l])=>`<button data-v="${v}" aria-pressed="${v===value}">${l}</button>`).join('')}</div>`;
 /* The chart keeps its choices in this browser, under the same key it reads itself. */
 const chartPrefs=()=>pref('tc:layout')||{};
-function setChartPref(k,v){dropChart();pref('tc:layout',{...chartPrefs(),[k]:v});savePrefs()}
-/* Settings are saved on the user's profile (auth metadata), so they follow them to
-   other devices. This browser keeps a copy for the chart and the News Calendar. */
-const CHART_KEYS=['timeZone','chartType','logScale','magnet','hour12'];
-let prefsTimer=0,prefsSent='';
-function currentPrefs(){const c=chartPrefs(),chart={};CHART_KEYS.forEach(k=>{if(c[k]!==undefined)chart[k]=c[k]});
- return {chart,newsTz:NEWS.tz,newsH12:!!NEWS.h12,newsCurs:NEWS.curs,theme:document.documentElement.dataset.mode==='light'?'light':'dark'}}
-function savePrefs(){
- if(!S.user)return;clearTimeout(prefsTimer);
- prefsTimer=setTimeout(async()=>{const p=currentPrefs(),j=JSON.stringify(p);if(!S.user||j===prefsSent)return;
-  const {error}=await sb.auth.updateUser({data:{prefs:p}});
-  if(error)toast('Settings saved on this device only: '+error.message,'error');else prefsSent=j},700);
+function setChartPref(k,v){pref('tc:layout',{...chartPrefs(),[k]:v});savePrefs()}
+/* Settings save themselves to the user's profile (auth metadata) as soon as they change,
+   so they follow the user to other devices. Each one is its own key and only the changed
+   ones are sent, so a tab left open elsewhere cannot put old values back. This browser
+   keeps a copy for the chart and the News Calendar. */
+const CHART_DEFAULTS={timeZone:'local',chartType:'candles',logScale:false,magnet:false,hour12:false};
+let prefsKnown={},prefsReady=false,prefsBusy=false,prefsStamp=0,prefsChecked=0,saveState='',saveTimer=0;
+function currentPrefs(){const c=chartPrefs(),p={};
+ for(const [k,d] of Object.entries(CHART_DEFAULTS))p['pref_chart_'+k]=c[k]??d;
+ return {...p,pref_newsTz:NEWS.tz,pref_newsH12:!!NEWS.h12,pref_newsCurs:NEWS.curs,pref_theme:document.documentElement.dataset.mode==='light'?'light':'dark'}}
+/* What the account holds. `prefs` is the single object older versions saved. */
+function accountPrefs(md={}){
+ const {chart,...rest}=md.prefs||{},out={};
+ for(const [k,v] of Object.entries(chart||{}))out['pref_chart_'+k]=v;
+ for(const [k,v] of Object.entries(rest))out['pref_'+k]=v;
+ for(const [k,v] of Object.entries(md))if(k.startsWith('pref_'))out[k]=v;
+ return out;
 }
+const unsavedPrefs=()=>Object.entries(currentPrefs()).filter(([k,v])=>JSON.stringify(v)!==prefsKnown[k]);
+const rememberPrefs=list=>list.forEach(([k,v])=>prefsKnown[k]=JSON.stringify(v));
+function applyPrefs(p){
+ const chart={};for(const k of Object.keys(CHART_DEFAULTS))if('pref_chart_'+k in p)chart[k]=p['pref_chart_'+k];
+ if(Object.keys(chart).length)pref('tc:layout',{...chartPrefs(),...chart});
+ if('pref_newsTz' in p){NEWS.tz=p.pref_newsTz||'';pref('tc_news_tz',NEWS.tz)}
+ if('pref_newsH12' in p){NEWS.h12=!!p.pref_newsH12;pref('tc_news_h12',NEWS.h12)}
+ if('pref_newsCurs' in p){NEWS.curs=(p.pref_newsCurs||[]).filter(c=>CURS.includes(c));pref('tc_news_curs',NEWS.curs)}
+ if(p.pref_theme&&p.pref_theme!==currentPrefs().pref_theme)setTheme(p.pref_theme);
+}
+function showSaveState(state=saveState){
+ saveState=state;clearTimeout(saveTimer);
+ if(state==='saved')saveTimer=setTimeout(()=>showSaveState(''),2500);
+ const el=$('#saveState');if(!el)return;
+ el.innerHTML=state==='saving'?'Saving…':state==='saved'?'Saved':state==='error'?'Not saved <button class="linkbtn" id="saveRetry">Retry</button>':'';
+ const retry=$('#saveRetry');if(retry)retry.onclick=savePrefs;
+}
+async function savePrefs(){
+ if(!S.user||!prefsReady||prefsBusy)return;
+ const changed=unsavedPrefs();if(!changed.length)return;
+ prefsBusy=true;prefsStamp++;showSaveState('saving');
+ let failed;
+ try{({error:failed}=await sb.auth.updateUser({data:Object.fromEntries(changed)}))}catch(e){failed=e}
+ prefsBusy=false;
+ if(failed){showSaveState('error');toast('Setting not saved to your account: '+failed.message,'error');return}
+ rememberPrefs(changed);showSaveState('saved');
+ savePrefs(); // anything changed while that was on its way
+}
+async function fetchAccountPrefs(){const {data,error}=await sb.auth.getUser();if(error)throw error;return accountPrefs(data.user?.user_metadata)}
 async function loadPrefs(){
- let p=null;
- try{const {data,error}=await sb.auth.getUser();if(error)throw error;p=data.user?.user_metadata?.prefs}catch(e){console.warn('prefs',e);return}
- if(!p){savePrefs();return}
- if(p.chart)pref('tc:layout',{...chartPrefs(),...p.chart});
- NEWS.tz=p.newsTz||'';NEWS.curs=(p.newsCurs||[]).filter(c=>CURS.includes(c));pref('tc_news_tz',NEWS.tz);NEWS.h12=!!p.newsH12;pref('tc_news_h12',NEWS.h12);pref('tc_news_curs',NEWS.curs);
- prefsSent=JSON.stringify(currentPrefs());
- if(p.theme){document.documentElement.dataset.mode=p.theme;lsSet('8j_mode',p.theme);prefsSent=JSON.stringify(currentPrefs())}
+ prefsReady=false;prefsKnown={};
+ let saved=null;try{saved=await fetchAccountPrefs()}catch(e){console.warn('prefs',e)}
+ if(saved)applyPrefs(saved);
+ // only a brand new account takes this browser's choices; otherwise only later changes are sent
+ if(!saved||Object.keys(saved).length)rememberPrefs(Object.entries(currentPrefs()));
+ prefsReady=true;savePrefs();
 }
+/* Coming back to an open tab picks up what was changed on another device. */
+async function refreshPrefs(){
+ if(!S.user||!prefsReady||prefsBusy||Date.now()-prefsChecked<5000)return;
+ if(unsavedPrefs().length)return savePrefs();
+ prefsChecked=Date.now();const stamp=prefsStamp;
+ let saved;try{saved=await fetchAccountPrefs()}catch(e){return}
+ if(stamp!==prefsStamp||prefsBusy||unsavedPrefs().length)return;
+ const now=currentPrefs(),changed=Object.entries(saved).filter(([k,v])=>k in now&&JSON.stringify(v)!==JSON.stringify(now[k]));
+ if(!changed.length)return;
+ rememberPrefs(changed);applyPrefs(Object.fromEntries(changed));
+ if(S.route==='settings')renderPage();else if(S.route==='news')paintNews();
+}
+window.addEventListener('focus',refreshPrefs);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshPrefs()});
+window.addEventListener('online',savePrefs);
+window.addEventListener('beforeunload',e=>{if(S.user&&prefsReady&&(prefsBusy||unsavedPrefs().length)){e.preventDefault();e.returnValue=''}});
 /* Choices made on the chart's own toolbar are written by its frame; keep those too. */
 window.addEventListener('storage',e=>{if(e.key==='tc:layout')savePrefs()})
 function renderSettings(){
@@ -1382,12 +1432,13 @@ function renderSettings(){
   body=srow('Theme','Applies to the whole app, including the chart.',sseg('theme',document.documentElement.dataset.mode==='light'?'light':'dark',[['dark','Dark'],['light','Light']]));
  }
  return `<div class="set"><nav class="set-nav" aria-label="Settings sections">${Object.entries(SETTINGS).map(([k,[ico,l]])=>`<button data-sec="${k}"${k===tab?' aria-current="page"':''}>${icon(ico)}${l}</button>`).join('')}</nav>
-  <section class="set-body"><header><h2>${title}</h2>${action}</header><div class="set-list">${body}</div></section></div>`;
+  <section class="set-body"><header><h2>${title}</h2><span id="saveState" class="save-state" aria-live="polite"></span>${action}</header><div class="set-list">${body}</div></section></div>`;
 }
 function bindSettings(){
  const el=$('.set');if(!el)return;
+ showSaveState();
  el.querySelectorAll('[data-sec]').forEach(b=>b.onclick=()=>{S.setTab=b.dataset.sec;renderPage()});
- const pick=(id,value,save)=>{const i=$(id);if(!i)return;i.value=value;i.onchange=()=>{save(i.value);toast('Saved','success')}};
+ const pick=(id,value,save)=>{const i=$(id);if(!i)return;i.value=value;i.onchange=()=>{save(i.value)}};
  pick('#setChartTz',chartPrefs().timeZone||'local',v=>setChartPref('timeZone',v));
  pick('#setChartType',chartPrefs().chartType||'candles',v=>setChartPref('chartType',v));
  pick('#setNewsTz',NEWS.tz,v=>{NEWS.tz=v;pref('tc_news_tz',v);savePrefs()});
